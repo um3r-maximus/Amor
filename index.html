@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Ramsha's Barat — An Invitation</title>
+  <meta name="description" content="With the blessings of Allah, Mr. & Mrs. Rafiq and family invite you to the Barat of their beloved daughter Ramsha.">
+  <meta name="theme-color" content="#07091a">
+  <meta name="color-scheme" content="dark">
+
+  <!-- Share preview (WhatsApp / social). Update the URL if the site address changes. -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Ramsha's Barat — You are invited">
+  <meta property="og:description" content="Mr. & Mrs. Rafiq and family request the honour of your presence. Tap to open your invitation.">
+  <meta property="og:image" content="https://um3r-maximus.github.io/Amor/assets/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cinzel+Decorative:wght@400;700&family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Pinyon+Script&display=swap">
+  <!-- Urdu Nastaliq, subset to only the glyphs we use (keeps it tiny) -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@500&display=swap&text=%20%D8%A7%D8%A8%D8%AA%D8%AF%D8%B1%D8%B4%D8%B9%D9%85%D9%86%D9%88%DA%A9%DB%81%DB%8C">
+  <link rel="stylesheet" href="assets/css/main.css">
+
+  <script>document.documentElement.classList.replace('no-js', 'js');</script>
+  <script defer src="assets/js/invite.config.js"></script>
+  <script defer src="assets/vendor/gsap.min.js"></script>
+  <script defer src="assets/vendor/ScrollTrigger.min.js"></script>
+  <script defer src="assets/js/fx.js"></script>
+  <script defer src="assets/js/gate.js"></script>
+  <script defer src="assets/js/main.js"></script>
+</head>
+<body>
+  <!-- Persistent night sky + particle canvas -->
+  <div class="sky" aria-hidden="true"></div>
+  <canvas id="fx" class="fx" aria-hidden="true"></canvas>
+
+  <!-- Cinematic letterbox bars -->
+  <div class="letterbox" aria-hidden="true"><i class="letterbox__bar letterbox__bar--top"></i><i class="letterbox__bar letterbox__bar--bot"></i></div>
+
+  <!-- Controls -->
+  <div class="controls" role="group" aria-label="Media controls">
+    <button type="button" class="ctrl" id="musicBtn" aria-label="Play music" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path class="ico-on" d="M9 18V6l10-2v12"/><circle class="ico-on" cx="6.5" cy="18" r="2.5"/><circle class="ico-on" cx="16.5" cy="16" r="2.5"/><path class="ico-off" d="M4 4l16 16"/></svg>
+    </button>
+    <button type="button" class="ctrl" id="motionBtn" aria-label="Pause animations">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path class="ico-pause" d="M8 5v14M16 5v14"/><path class="ico-play" d="M7 5l12 7-12 7z"/></svg>
+    </button>
+  </div>
+
+  <!-- ═══════════ ACT I — THE PALACE DOORS ═══════════ -->
+  <section id="gate" class="gate" aria-label="Invitation cover">
+    <div class="gate__wall" aria-hidden="true"></div>
+
+    <!-- Prelude: gold thread + Bismillah -->
+    <div class="prelude" aria-hidden="true">
+      <span class="prelude__thread"></span>
+      <p class="prelude__bismillah" lang="ar" dir="rtl">بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ</p>
+      <span class="prelude__thread prelude__thread--b"></span>
+    </div>
+
+    <div class="gate__scene">
+      <div class="gate__top">
+        <p class="eyebrow">An invitation for</p>
+        <p class="gate__guest" data-bind="guest"></p>
+      </div>
+
+      <div class="portal">
+        <div class="portal__rays" aria-hidden="true"></div>
+        <div class="portal__opening">
+          <div class="portal__beyond" aria-hidden="true"></div>
+          <div class="door door--l" aria-hidden="true"><i class="door__shade"></i></div>
+          <div class="door door--r" aria-hidden="true"><i class="door__shade"></i></div>
+          <i class="portal__seam" aria-hidden="true"></i>
+        </div>
+        <div class="portal__frame" aria-hidden="true"></div>
+        <button type="button" class="portal__open" id="openBtn" aria-label="Open the invitation">
+          <span class="portal__halo"></span>
+        </button>
+      </div>
+
+      <div class="gate__bottom">
+        <p class="gate__urdu" lang="ur" dir="rtl">دعوت نامہ</p>
+        <p class="gate__cta"><span>Tap the seal to open</span></p>
+      </div>
+    </div>
+  </section>
+
+  <main id="invite" class="invite">
+    <!-- ═══════════ ACT II — NIGHT COURTYARD HERO ═══════════ -->
+    <section class="hero" aria-labelledby="names">
+      <div class="hero__layers" aria-hidden="true">
+        <div class="moon"></div>
+        <div class="lanterns"></div>
+        <div class="skyline"></div>
+      </div>
+
+      <div class="hero__content">
+        <p class="bismillah" lang="ar" dir="rtl">بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ</p>
+        <div class="flourish" aria-hidden="true"></div>
+        <p class="hero__hosts" data-bind="hosts"></p>
+        <p class="hero__lead">request the honour of your presence<br>at the Barat of their beloved daughter</p>
+        <h1 class="names" id="names">
+          <span class="name name--bride" data-bind="bride" data-split></span>
+          <span class="names__with">with</span>
+          <span class="name name--groom" data-bind="groom" data-split></span>
+        </h1>
+        <p class="hero__date"><span data-bind="dateLong"></span></p>
+        <a class="scroll-cue" href="#verse"><span>Scroll to celebrate</span><i aria-hidden="true"></i></a>
+      </div>
+    </section>
+
+    <!-- ═══════════ VERSE ═══════════ -->
+    <section id="verse" class="verse section" aria-label="Quranic verse">
+      <div class="ornament" aria-hidden="true"></div>
+      <p class="verse__ar reveal" lang="ar" dir="rtl">وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَاجًا لِّتَسْكُنُوا إِلَيْهَا وَجَعَلَ بَيْنَكُم مَّوَدَّةً وَرَحْمَةً</p>
+      <p class="verse__en">
+        <span class="line reveal">“And among His signs is that He created for you</span>
+        <span class="line reveal">from yourselves mates, that you may find tranquillity in them;</span>
+        <span class="line reveal">and He placed between you affection and mercy.”</span>
+      </p>
+      <p class="verse__ref reveal">Surah Ar-Rum · 30:21</p>
+    </section>
+
+    <!-- ═══════════ STORY ═══════════ -->
+    <section class="story section" aria-labelledby="storyTitle">
+      <p class="eyebrow reveal">Two hearts</p>
+      <h2 class="title reveal" id="storyTitle">One Promise</h2>
+      <div class="story__grid">
+        <figure class="arch-card">
+          <div class="arch-card__frame">
+            <div class="arch-card__inner"><img src="assets/img/story/promise-560.webp" srcset="assets/img/story/promise-560.webp 560w, assets/img/story/promise-900.webp 900w" sizes="(min-width: 900px) 300px, 78vw" width="560" height="841" loading="lazy" decoding="async" alt="A groom gently slides a ring onto his bride's finger"></div>
+          </div>
+          <figcaption>A promise, gently made</figcaption>
+        </figure>
+        <figure class="arch-card">
+          <div class="arch-card__frame">
+            <div class="arch-card__inner"><img src="assets/img/story/together-560.webp" srcset="assets/img/story/together-560.webp 560w, assets/img/story/together-900.webp 900w" sizes="(min-width: 900px) 300px, 78vw" width="560" height="841" loading="lazy" decoding="async" alt="Two hands resting together, an engagement ring catching the light"></div>
+          </div>
+          <figcaption>Two hands, one path</figcaption>
+        </figure>
+        <figure class="arch-card">
+          <div class="arch-card__frame">
+            <div class="arch-card__inner"><img src="assets/img/story/blessed-560.webp" srcset="assets/img/story/blessed-560.webp 560w, assets/img/story/blessed-900.webp 900w" sizes="(min-width: 900px) 300px, 78vw" width="560" height="842" loading="lazy" decoding="async" alt="Bride and groom's hands held together, both wedding rings visible against her lace"></div>
+          </div>
+          <figcaption>Bound by love, blessed by duas</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ═══════════ THE BARAT ═══════════ -->
+    <section id="barat" class="barat section" aria-labelledby="baratTitle">
+      <article class="card">
+        <span class="card__corner card__corner--tl" aria-hidden="true"></span>
+        <span class="card__corner card__corner--tr" aria-hidden="true"></span>
+        <span class="card__corner card__corner--bl" aria-hidden="true"></span>
+        <span class="card__corner card__corner--br" aria-hidden="true"></span>
+
+        <p class="card__urdu reveal" lang="ur" dir="rtl">بارات</p>
+        <h2 class="card__title reveal" id="baratTitle">The Barat</h2>
+
+        <div class="date reveal" aria-label="">
+          <span class="date__weekday" data-bind="weekday"></span>
+          <span class="date__rule" aria-hidden="true"></span>
+          <span class="date__day" data-bind="day"></span>
+          <span class="date__rule" aria-hidden="true"></span>
+          <span class="date__month" data-bind="monthYear"></span>
+        </div>
+
+        <p class="card__time reveal"><span data-bind="time"></span></p>
+
+        <div class="card__venue reveal">
+          <p class="card__venue-name" data-bind="venueName"></p>
+          <p class="card__venue-city" data-bind="venueCity"></p>
+        </div>
+
+        <div class="countdown reveal" id="countdown" role="timer" aria-live="off" aria-label="Time until the Barat">
+          <div class="countdown__cell"><span class="countdown__num" data-unit="d">00</span><span class="countdown__lbl">Days</span></div>
+          <div class="countdown__cell"><span class="countdown__num" data-unit="h">00</span><span class="countdown__lbl">Hours</span></div>
+          <div class="countdown__cell"><span class="countdown__num" data-unit="m">00</span><span class="countdown__lbl">Minutes</span></div>
+          <div class="countdown__cell"><span class="countdown__num" data-unit="s">00</span><span class="countdown__lbl">Seconds</span></div>
+        </div>
+        <p class="countdown__done" hidden>Today is the day — Alhamdulillah!</p>
+
+        <div class="card__actions reveal">
+          <a class="btn" id="gcalBtn" href="#" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
+            Google Calendar
+          </a>
+          <a class="btn" id="icsBtn" href="#" download="ramsha-barat.ics">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
+            Apple / Outlook
+          </a>
+          <a class="btn btn--solid" id="mapBtn" href="#" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>
+            Directions
+          </a>
+        </div>
+      </article>
+    </section>
+
+    <!-- ═══════════ RSVP ═══════════ -->
+    <section id="rsvp" class="rsvp section" aria-labelledby="rsvpTitle">
+      <p class="eyebrow reveal">Kindly respond</p>
+      <h2 class="title reveal" id="rsvpTitle">RSVP</h2>
+      <p class="rsvp__by reveal" data-bind="replyBy" hidden></p>
+
+      <form class="rsvp__form reveal" id="rsvpForm" novalidate>
+        <label class="field">
+          <span class="field__label">Your name</span>
+          <input type="text" name="name" id="rsvpName" autocomplete="name" required placeholder="e.g. Ayesha Khan">
+          <span class="field__error" id="nameError" hidden>Please enter your name</span>
+        </label>
+
+        <fieldset class="choice">
+          <legend class="field__label">Will you join us?</legend>
+          <label class="choice__opt"><input type="radio" name="attending" value="yes" checked><span>Joyfully attending</span></label>
+          <label class="choice__opt"><input type="radio" name="attending" value="no"><span>Regretfully unable</span></label>
+        </fieldset>
+
+        <div class="field" id="guestField">
+          <span class="field__label" id="guestLabel">Number of guests</span>
+          <div class="stepper" role="group" aria-labelledby="guestLabel">
+            <button type="button" class="stepper__btn" data-step="-1" aria-label="Fewer guests">−</button>
+            <output class="stepper__val" id="guestCount" aria-live="polite">2</output>
+            <button type="button" class="stepper__btn" data-step="1" aria-label="More guests">+</button>
+          </div>
+        </div>
+
+        <label class="field">
+          <span class="field__label">A message for the family <em>(optional)</em></span>
+          <textarea name="message" rows="2" placeholder="Duas and wishes…"></textarea>
+        </label>
+
+        <button type="submit" class="btn btn--solid btn--wide">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/></svg>
+          Send RSVP on WhatsApp
+        </button>
+      </form>
+    </section>
+
+    <!-- ═══════════ CLOSING ═══════════ -->
+    <footer class="closing section" id="closing">
+      <div class="ornament" aria-hidden="true"></div>
+      <p class="closing__dua reveal" lang="ar" dir="rtl">بَارَكَ اللّٰهُ لَكُمَا وَبَارَكَ عَلَيْكُمَا وَجَمَعَ بَيْنَكُمَا فِي خَيْرٍ</p>
+      <p class="closing__dua-en reveal">May Allah bless you both, shower His blessings upon you,<br>and unite you in goodness.</p>
+      <p class="closing__note reveal">Your presence and prayers will be our most cherished gift.</p>
+      <p class="closing__sign reveal">With love,</p>
+      <p class="closing__hosts reveal" data-bind="hosts"></p>
+      <p class="closing__family reveal">and family</p>
+      <p class="closing__urdu reveal" lang="ur" dir="rtl">شادی مبارک</p>
+      <p class="credits">Photos: Cansu Hangül, Daniel Gutko &amp; Tai's Captures on Unsplash</p>
+    </footer>
+  </main>
+
+  <noscript><style>.gate{display:none}</style></noscript>
+</body>
+</html>

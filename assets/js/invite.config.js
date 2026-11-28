@@ -1,0 +1,45 @@
+/* ─────────────────────────────────────────────────────────────
+   ★  EDIT THIS FILE ONLY  ★
+   Every detail shown on the invitation comes from here.
+   Values in [square brackets] are placeholders. Replace them before sharing.
+   ───────────────────────────────────────────────────────────── */
+window.INVITE = {
+  bride: "Ramsha",
+  groom: "[Groom]",               // groom's first name, e.g. "Ahmed"
+
+  // Hosts: the bride's family, who are sending this invitation
+  hosts: "Mr. & Mrs. Rafiq",
+  hostsFamily: "Mr. & Mrs. Rafiq and family",
+
+  barat: {
+    // ISO date-time WITH the Pakistan offset (+05:00). Example: "2026-12-26T19:00:00+05:00"
+    start: "2026-12-26T19:00:00+05:00",
+    // Used only for the calendar entry (roughly when the event ends)
+    end: "2026-12-26T23:00:00+05:00",
+    timeZone: "Asia/Karachi",
+    timeNote: "onwards",          // shown after the time, e.g. "7:00 PM onwards"
+  },
+
+  venue: {
+    name: "[Venue Name]",
+    city: "[City]",
+    // Paste the Google Maps share link here. If it's left empty, "Directions" searches for the venue name + city.
+    mapsUrl: "",
+  },
+
+  rsvp: {
+    // WhatsApp number in international format, digits only (no +, no spaces). Example: "923001234567"
+    whatsapp: "920000000000",
+    // Optional "Kindly reply by" line. Leave empty to hide it.
+    replyBy: "",
+  },
+
+  music: {
+    src: "assets/audio/barat.mp3", // drop your MP3 here with this exact name
+    volume: 0.55,
+  },
+
+  // Default greeting on the doors. A link like  …/?to=Khala%20Nasreen  shows
+  // "An invitation for Khala Nasreen & family" instead.
+  defaultGuest: "our beloved family & friends",
+};

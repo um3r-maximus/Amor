@@ -1,0 +1,79 @@
+# Ramsha's Barat: Cinematic Invitation
+
+A mobile-first digital invitation from **Mr. & Mrs. Rafiq and family** to their relatives and
+friends for Ramsha's **Barat**. Guests open a link (usually from WhatsApp), tap the gold seal, and:
+
+1. **Prelude**: a gold thread draws across the dark screen and the Bismillah reveals right to left.
+2. **The palace doors**: carved Mughal doors in a jali arch. The R·G wax seal splits as the doors
+   swing inward in real 3D, light floods through, and the camera pushes through the doorway.
+3. **Night courtyard**: lanterns sway, a crescent moon and the palace skyline appear, and the names
+   reveal letter by letter in gold foil while rose petals and gold dust drift down.
+4. **Verse** (Ar-Rum 30:21), **One Promise** (hand-and-ring photos in arched frames),
+   **The Barat** card (date, time, venue, live countdown, Add to Calendar, Directions),
+   **RSVP via WhatsApp**, and a closing dua with a petal shower.
+
+Music starts when the seal is tapped, and there are controls for music and to pause animations.
+People with "reduce motion" turned on get a calm, fade-only version.
+
+---
+
+## 1 · Fill in your details
+
+Edit **`assets/js/invite.config.js`**. Every value in `[brackets]` is a placeholder:
+
+| Field | What to put |
+|---|---|
+| `groom` | Groom's first name (also becomes the right half of the seal monogram) |
+| `barat.start` | Date and time with the Pakistan offset, e.g. `"2026-12-26T19:00:00+05:00"` |
+| `barat.end` | Rough end time (used only for the calendar entry) |
+| `venue.name`, `venue.city` | Venue name and city |
+| `venue.mapsUrl` | Google Maps share link (optional; otherwise "Directions" searches the name and city) |
+| `rsvp.whatsapp` | WhatsApp number that receives RSVPs, digits only, e.g. `923001234567` |
+| `rsvp.replyBy` | Optional, e.g. `"15 December"` |
+
+## 2 · Add the music
+
+Put your track at **`assets/audio/barat.mp3`** (keep it under about 3 MB; 128 kbps is plenty).
+If the file is missing, the music button simply stays hidden.
+
+## 3 · Publish on GitHub Pages
+
+1. Merge this branch into `main`.
+2. In the repo, go to **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+3. The workflow `.github/workflows/pages.yml` deploys on every push to `main`.
+   The site will be at **https://um3r-maximus.github.io/Amor/**
+
+If the address is different (for example a custom domain), update the `og:image` URL in `index.html`.
+
+## 4 · Share
+
+- The general link opens with *"An invitation for our beloved family & friends"*.
+- **Personalised link:** add `?to=` with the guest's name, e.g.
+  `https://um3r-maximus.github.io/Amor/?to=Khala%20Nasreen`
+  shows *"An invitation for Khala Nasreen & family"* on the doors and pre-fills their RSVP name.
+  (Use `%20` for spaces.)
+
+The WhatsApp preview image is `assets/img/og.jpg`. It contains no placeholder details, so it doesn't
+need regenerating. To restyle it, edit `tools/og.html`, serve the repo
+(`python3 -m http.server 8765`) and run `node tools/make-og.js` (needs Playwright).
+
+## Preview locally
+
+```bash
+python3 -m http.server 8765
+# open http://localhost:8765/
+```
+
+## Tech notes
+
+- Plain static site: no build step. GSAP 3.12.5 and ScrollTrigger are vendored in `assets/vendor/`.
+- All artwork (doors, frame, skyline, lanterns) is generated SVG in `assets/js/gate.js`.
+- `assets/js/fx.js` is a canvas particle engine (stars, petals, gold dust). Its budget adapts to
+  the device, and it stops when the tab is hidden or the guest pauses animations.
+- The hero's parallax uses native CSS scroll-driven animations where supported, and stays static elsewhere.
+
+## Credits
+
+Photos (Unsplash License, free to use): Cansu Hangül, Daniel Gutko and Tai's Captures on
+[Unsplash](https://unsplash.com). Fonts: Cinzel, Cinzel Decorative, Cormorant Garamond,
+Pinyon Script, Amiri and Noto Nastaliq Urdu (Google Fonts, OFL).
