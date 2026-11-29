@@ -46,15 +46,17 @@ To use your own file instead, set `youtubeId: ""` and put the track at **`assets
 1. Merge this branch into `main`.
 2. In the repo, go to **Settings → Pages → Build and deployment → Source: GitHub Actions**.
 3. The workflow `.github/workflows/pages.yml` deploys on every push to `main`.
-   The site will be at **https://um3r-maximus.github.io/Amor/**
+   The site will be at **https://barat.umermasood.com/**
 
-If the address is different (for example a custom domain), update the `og:image` URL in `index.html`.
+The custom domain comes from the `CNAME` file in the repo root, plus a DNS record in Cloudflare
+(`CNAME barat → um3r-maximus.github.io`, set to *DNS only*). Old `um3r-maximus.github.io/Amor/` links redirect to it.
+If the address ever changes, update `CNAME` and the `og:url`, `og:image` and `canonical` URLs in `index.html`.
 
 ## 4 · Share
 
 - The general link opens with *"An invitation for our beloved family & friends"*.
 - **Personalised link:** add `?to=` with the guest's name, e.g.
-  `https://um3r-maximus.github.io/Amor/?to=Khala%20Nasreen`
+  `https://barat.umermasood.com/?to=Khala%20Nasreen`
   shows *"An invitation for Khala Nasreen & family"* on the doors.
   (Use `%20` for spaces.)
 
