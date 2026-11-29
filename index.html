@@ -29,16 +29,17 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cinzel+Decorative:wght@400;700&family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Pinyon+Script&display=swap">
   <!-- Urdu Nastaliq, subset to only the glyphs we use (keeps it tiny) -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@500&display=swap&text=%20%D8%A7%D8%A8%D8%AA%D8%AF%D8%B1%D8%B4%D8%B9%D9%85%D9%86%D9%88%DA%A9%DB%81%DB%8C">
-  <link rel="stylesheet" href="assets/css/main.css?v=10">
+  <link rel="stylesheet" href="assets/css/main.css?v=11">
 
   <script>document.documentElement.classList.replace('no-js', 'js');</script>
-  <script defer src="assets/js/invite.config.js?v=10"></script>
-  <script defer src="assets/vendor/gsap.min.js?v=10"></script>
-  <script defer src="assets/vendor/ScrollTrigger.min.js?v=10"></script>
-  <script defer src="assets/js/fx.js?v=10"></script>
-  <script defer src="assets/js/gate.js?v=10"></script>
-  <script defer src="assets/js/fireworks.js?v=10"></script>
-  <script defer src="assets/js/main.js?v=10"></script>
+  <script defer src="assets/js/invite.config.js?v=11"></script>
+  <script defer src="assets/vendor/gsap.min.js?v=11"></script>
+  <script defer src="assets/vendor/ScrollTrigger.min.js?v=11"></script>
+  <script defer src="assets/js/fx.js?v=11"></script>
+  <script defer src="assets/js/gate.js?v=11"></script>
+  <script defer src="assets/js/sound.js?v=11"></script>
+  <script defer src="assets/js/fireworks.js?v=11"></script>
+  <script defer src="assets/js/main.js?v=11"></script>
 </head>
 <body>
   <!-- Persistent night sky + particle canvas -->
@@ -69,12 +70,40 @@
   <section id="gate" class="gate" aria-label="Invitation cover">
     <div class="gate__wall" aria-hidden="true"></div>
 
-    <!-- Prelude: gold thread + Bismillah -->
+    <!-- Approach shot: starry sky → clouds → palace → its glowing doorway -->
+    <div class="approach" aria-hidden="true">
+      <div class="approach__stars"></div>
+      <div class="approach__moon"></div>
+      <div class="approach__cloud approach__cloud--1"></div>
+      <div class="approach__cloud approach__cloud--2"></div>
+      <div class="approach__cloud approach__cloud--3"></div>
+      <div class="approach__palace"></div>
+      <div class="approach__glow"></div>
+    </div>
+
+    <!-- Prelude: gold thread + Bismillah, then film-style title cards -->
     <div class="prelude" aria-hidden="true">
       <span class="prelude__thread"></span>
       <p class="prelude__bismillah" lang="ar" dir="rtl">بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ</p>
       <span class="prelude__thread prelude__thread--b"></span>
+      <div class="titles">
+        <p class="title-card"><span data-bind="hosts"></span><em>present</em></p>
+        <p class="title-card"><em>an evening</em><span>under the stars</span></p>
+        <p class="title-card"><em>for</em><span data-bind="guest"></span></p>
+      </div>
     </div>
+
+    <!-- Opening screen: one tap unlocks sound for the whole sequence -->
+    <div class="begin" id="begin">
+      <button type="button" class="begin__btn" id="beginBtn" aria-label="Begin the invitation">
+        <span class="begin__halo" aria-hidden="true"></span>
+        <span class="begin__seal" aria-hidden="true"><span data-bind="initialB"></span><i>✦</i><span data-bind="initialG"></span></span>
+      </button>
+      <p class="begin__cta">Tap to begin</p>
+      <p class="begin__hint">✦ best with sound on ✦</p>
+    </div>
+
+    <button type="button" class="skip" id="skipBtn" hidden>Skip intro ›</button>
 
     <div class="gate__scene">
       <div class="gate__top">
@@ -91,14 +120,16 @@
           <i class="portal__seam" aria-hidden="true"></i>
         </div>
         <div class="portal__frame" aria-hidden="true"></div>
-        <button type="button" class="portal__open" id="openBtn" aria-label="Open the invitation">
+        <div class="dust" aria-hidden="true"></div>
+        <button type="button" class="portal__open" id="openBtn" aria-label="Knock to open the invitation">
           <span class="portal__halo"></span>
         </button>
       </div>
 
       <div class="gate__bottom">
         <p class="gate__urdu" lang="ur" dir="rtl">دعوت نامہ</p>
-        <p class="gate__cta"><span>Tap the seal to open</span></p>
+        <p class="gate__cta"><span id="ctaText">Knock three times to enter</span></p>
+        <p class="knocks" aria-hidden="true"><i></i><i></i><i></i></p>
       </div>
     </div>
   </section>

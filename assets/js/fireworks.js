@@ -29,7 +29,7 @@
       if (!ac) {
         const AC = window.AudioContext || window.webkitAudioContext;
         if (!AC) return;
-        ac = new AC();
+        ac = (window.SFX && SFX.unlock()) || new AC();
         const comp = ac.createDynamicsCompressor();
         comp.threshold.value = -16; comp.ratio.value = 6;
         master = ac.createGain(); master.gain.value = .9;

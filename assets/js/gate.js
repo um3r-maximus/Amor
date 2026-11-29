@@ -68,9 +68,16 @@
         <circle cx="7" cy="7" r="1.1" fill="#f3dc9a"/>
         <path d="M0 0L2.2 2.2M14 0L11.8 2.2M0 14L2.2 11.8M14 14L11.8 11.8" stroke="#c9a24a" stroke-width=".6"/>
       </pattern>
+      <!-- see-through lattice for the doors, so light from inside glows through -->
+      <pattern id="pJaliLit" width="14" height="14" patternUnits="userSpaceOnUse">
+        <path d="M7 0.8L8.6 5.4 13.2 7 8.6 8.6 7 13.2 5.4 8.6 0.8 7 5.4 5.4Z" fill="rgba(20,4,10,.55)" stroke="#c9a24a" stroke-width=".9"/>
+        <circle cx="7" cy="7" r="1.1" fill="#f3dc9a"/>
+        <path d="M0 0L2.2 2.2M14 0L11.8 2.2M0 14L2.2 11.8M14 14L11.8 11.8" stroke="#c9a24a" stroke-width=".7"/>
+      </pattern>
       <filter id="fGrain" x="0" y="0" width="100%" height="100%">
         <feTurbulence type="fractalNoise" baseFrequency=".012 .55" numOctaves="3" seed="7"/>
         <feColorMatrix values="0 0 0 0 .05  0 0 0 0 .01  0 0 0 0 .02  0 0 0 .6 -.05"/>
+        <feComposite in2="SourceGraphic" operator="in"/>
       </filter>
     </defs>
   </svg>`;
@@ -84,12 +91,12 @@
 
     const art = `
       <g ${mirror}>
-        <rect width="150" height="560" fill="url(#gWood)"/>
-        <rect width="150" height="560" filter="url(#fGrain)" opacity=".8"/>
+        <path d="M0,0 H150 V560 H0 Z ${arch(24, 96, 102, 196)}" fill-rule="evenodd" fill="url(#gWood)"/>
+        <path d="M0,0 H150 V560 H0 Z ${arch(24, 96, 102, 196)}" fill-rule="evenodd" filter="url(#fGrain)" opacity=".8"/>
         <rect x="5" y="5" width="140" height="550" fill="none" stroke="url(#gGold)" stroke-width="1.6"/>
         <rect x="17" y="12" width="122" height="538" fill="none" stroke="#c9a24a" stroke-width=".6" opacity=".55"/>
         <!-- upper jali panel -->
-        <path d="${arch(24, 96, 102, 196)}" fill="url(#pJali)" stroke="url(#gGold)" stroke-width="1.4"/>
+        <path d="${arch(24, 96, 102, 196)}" fill="url(#pJaliLit)" stroke="url(#gGold)" stroke-width="1.4"/>
         <path d="${arch(30, 104, 90, 182)}" fill="none" stroke="#c9a24a" stroke-width=".6" opacity=".7"/>
         <!-- medallion -->
         <circle cx="75" cy="378" r="31" fill="#2a0810" stroke="url(#gGold)" stroke-width="1.4"/>
@@ -198,6 +205,8 @@
       document.querySelector('.door--r').insertAdjacentHTML('afterbegin', leaf('r', gInit));
       document.querySelector('.portal__frame').innerHTML = frame();
       document.querySelector('.skyline').innerHTML = skyline();
+      const ap = document.querySelector('.approach__palace');
+      if (ap) ap.innerHTML = skyline();
 
       const L = document.querySelector('.lanterns');
       const spots = [

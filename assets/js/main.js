@@ -35,6 +35,8 @@
     time: cfg.barat.showEndTime
       ? `${clock(start)} – ${clock(end)}`
       : `${clock(start)} ${cfg.barat.timeNote || ''}`.trim(),
+    initialB: (cfg.bride || 'R').trim().charAt(0).toUpperCase(),
+    initialG: (cfg.groom || '').replace(/[\[\]]/g, '').trim().charAt(0).toUpperCase() || '♥',
     venueName: cfg.venue.name,
     venueCity: cfg.venue.city,
   };
@@ -118,7 +120,10 @@
     yt.playVideo();
   }
 
+  let musicStarted = false;
   function startMusic() {
+    if (musicStarted) return;
+    musicStarted = true;
     if (music.youtubeId) {
       wantPlay = true;
       if (ytReady) playYouTube();
@@ -157,26 +162,143 @@
   const openBtn = $('#openBtn');
   let prelude = null;
 
-  function runPrelude() {
-    if (!motion) { $('.prelude').remove(); return; }
+  /* Phases: 'begin' (tap to start) → 'intro' (Bismillah, title cards, approach) → 'doors' (knock) → 'opening' */
+  let phase = 'begin', intro = null, breathe = null, knocks = 0;
+  const skipBtn = $('#skipBtn');
+
+  function setupIntro() {
+    if (!motion) {
+      // Reduced motion / no GSAP: no cinematic intro, the doors wait for a single tap
+      ['.begin', '.prelude', '.approach'].forEach((q) => { const el = $(q); if (el) el.remove(); });
+      $('#ctaText').textContent = 'Tap to open';
+      phase = 'doors';
+      return;
+    }
     gsap.set('.portal, .gate__top > *, .gate__bottom > *', { opacity: 0 });
-    prelude = gsap.timeline({ defaults: { ease: 'power3.out' } })
-      .to('.prelude__thread', { scaleX: 1, duration: 1.1, ease: 'power3.inOut' })
-      .to('.prelude__bismillah', { clipPath: 'inset(0 0 0 0%)', duration: 1.5, ease: 'power2.inOut' }, '-=.45')
-      .to('.prelude__bismillah', { backgroundPosition: '100% 0', duration: 1.6, ease: 'power1.inOut' }, '<.3')
-      .to('.prelude__thread--b', { scaleX: 1, duration: 1, ease: 'power3.inOut' }, '<')
-      .to('.prelude', { opacity: 0, duration: 1, ease: 'power2.inOut' }, '+=.5')
-      .fromTo('.portal', { opacity: 0, scale: .9, y: 24, filter: 'brightness(.3)' },
-        { opacity: 1, scale: 1, y: 0, filter: 'brightness(1)', duration: 1.8, clearProps: 'filter' }, '-=.6')
-      .to('.gate__top > *, .gate__bottom > *', { opacity: 1, y: 0, stagger: .14, duration: 1 }, '-=1.1')
-      .set('.prelude', { display: 'none' });
+    gsap.from('.begin__btn, .begin__cta, .begin__hint', { opacity: 0, y: 14, duration: 1.2, stagger: .15, ease: 'power3.out' });
+  }
+
+  function begin() {
+    if (phase !== 'begin') return;
+    phase = 'intro';
+    if (window.SFX) { SFX.unlock(); SFX.ambience.start(); }
+    if (window.Fireworks) Fireworks.prime();
+    gsap.to('.begin', { opacity: 0, duration: .9, ease: 'power2.inOut', onComplete: () => $('.begin').remove() });
+    skipBtn.hidden = false;
+    gsap.fromTo(skipBtn, { opacity: 0 }, { opacity: 1, duration: .8, delay: 1.2 });
+    runIntro();
+  }
+
+  function runIntro() {
+    const cards = $$('.title-card');
+    intro = gsap.timeline({ defaults: { ease: 'power3.out' }, onComplete: enterDoors, delay: .3 })
+      // Bismillah
+      .to('.prelude__thread', { scaleX: 1, duration: .9, ease: 'power3.inOut' })
+      .call(() => window.SFX && SFX.chime(), null, '-=.3')
+      .to('.prelude__bismillah', { clipPath: 'inset(0 0 0 0%)', duration: 1.3, ease: 'power2.inOut' }, '-=.4')
+      .to('.prelude__bismillah', { backgroundPosition: '100% 0', duration: 1.5, ease: 'power1.inOut' }, '<.3')
+      .to('.prelude__thread--b', { scaleX: 1, duration: .9, ease: 'power3.inOut' }, '<')
+      .to('.prelude__thread, .prelude__bismillah', { opacity: 0, y: -10, filter: 'blur(6px)', duration: .6, ease: 'power2.in' }, '+=.2');
+    // Title cards: drift in from a soft blur, hold, drift out
+    cards.forEach((c, i) => {
+      intro
+        .fromTo(c, { opacity: 0, y: 14, filter: 'blur(10px)', letterSpacing: '.06em' },
+          { opacity: 1, y: 0, filter: 'blur(0px)', letterSpacing: '0em', duration: .75, ease: 'power2.out' }, i ? '-=.3' : '+=.05')
+        .to(c, { opacity: 0, y: -10, filter: 'blur(8px)', duration: .5, ease: 'power2.in' }, '+=.45');
+    });
+    // Approach shot: sky → clouds rushing past → palace rises → push into its glowing doorway
+    intro
+      .addLabel('approach', '-=.35')
+      .call(() => window.SFX && SFX.swell(3.6), null, 'approach')
+      .set('.approach', { opacity: 1 }, 'approach')
+      .to('.prelude', { opacity: 0, duration: .9, ease: 'power2.inOut' }, 'approach')
+      .fromTo('.approach__stars', { yPercent: 0 }, { yPercent: -14, duration: 3.6, ease: 'none' }, 'approach')
+      .fromTo('.approach__moon', { y: 0 }, { y: -90, duration: 3.6, ease: 'power1.in' }, 'approach')
+      .fromTo('.approach__cloud', { yPercent: 60, opacity: 0 }, { yPercent: -260, opacity: 1, duration: 2.6, ease: 'power1.in', stagger: .25 }, 'approach')
+      .to('.approach__cloud', { opacity: 0, duration: .8 }, 'approach+=2.2')
+      .fromTo('.approach__palace', { yPercent: 75, scale: 1 }, { yPercent: 0, duration: 1.8, ease: 'power2.out' }, 'approach+=.1')
+      .to('.approach__palace', { scale: 5.5, duration: 1.5, ease: 'power3.in' }, 'approach+=1.6')
+      .to('.approach__glow', { opacity: 1, scale: 1.6, duration: 1.3, ease: 'power2.in' }, 'approach+=1.8')
+      // cut through the glow to the carved doors
+      .addLabel('doors', 'approach+=2.9')
+      .to('.approach', { opacity: 0, duration: .9, ease: 'power2.inOut' }, 'doors')
+      .fromTo('.portal', { opacity: 0, scale: 1.25, filter: 'brightness(2.2) blur(6px)' },
+        { opacity: 1, scale: 1, filter: 'brightness(1) blur(0px)', duration: 1.6, ease: 'power3.out', clearProps: 'filter' }, 'doors')
+      .to('.gate__top > *, .gate__bottom > *', { opacity: 1, y: 0, stagger: .14, duration: 1 }, 'doors+=.7')
+      .call(enterDoors, null, 'doors+=.5')   // knocks count as soon as the doors are there
+      .set('.prelude, .approach', { display: 'none' });
+  }
+
+  // Doors waiting: warm light breathes through the lattice and the gap between the doors
+  function enterDoors() {
+    if (phase === 'doors' || phase === 'opening') return;
+    phase = 'doors';
+    gsap.to(skipBtn, { opacity: 0, duration: .5, onComplete: () => { skipBtn.hidden = true; } });
+    gsap.set('.portal__seam', { opacity: .3, scaleY: 1 });
+    gsap.set('.portal__beyond', { opacity: .22 });
+    breathe = gsap.timeline({ repeat: -1, yoyo: true, defaults: { duration: 2.2, ease: 'sine.inOut' } })
+      .to('.portal__beyond', { opacity: .42 }, 0)
+      .to('.portal__seam', { opacity: .55 }, 0)
+      .fromTo('.portal__rays', { opacity: .06 }, { opacity: .16 }, 0);
+    gsap.to('.portal__rays', { rotate: 30, duration: 40, ease: 'none', repeat: -1 });
+  }
+
+  skipBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (intro) intro.progress(1); else enterDoors();
+    if (window.SFX) SFX.ambience.start();
+  });
+
+  // Knock, knock, knock
+  const LEVELS = [{ b: .55, s: .7, r: .22 }, { b: .75, s: .9, r: .32 }];
+  function dustPuff() {
+    const host = $('.dust');
+    for (let i = 0; i < 16; i++) {
+      const d = document.createElement('i');
+      const fromTop = Math.random() < .35;
+      d.style.left = (50 + (Math.random() - .5) * 70) + '%';
+      d.style.top = fromTop ? '12%' : '97%';
+      host.appendChild(d);
+      gsap.fromTo(d, { x: 0, y: 0, opacity: .9, scale: Math.random() * 1.4 + .6 },
+        { x: (Math.random() - .5) * 90, y: fromTop ? Math.random() * 70 + 20 : -(Math.random() * 50 + 10),
+          opacity: 0, duration: Math.random() * .9 + .7, ease: 'power2.out', onComplete: () => d.remove() });
+    }
+  }
+  function knock() {
+    if (phase !== 'doors') return;
+    if (!motion) { openInvite(); return; }
+    knocks++;
+    if (window.SFX) { SFX.unlock(); SFX.knock(knocks); }
+    if (navigator.vibrate) { try { navigator.vibrate(knocks === 3 ? [30, 40, 60] : 35); } catch (e) {} }
+    $$('.knocks i').forEach((d, i) => d.classList.toggle('is-on', i < knocks));
+    gsap.timeline()
+      .to('.portal', { x: -5, duration: .04 }).to('.portal', { x: 4, duration: .05 })
+      .to('.portal', { x: -2, duration: .05 }).to('.portal', { x: 0, duration: .06 });
+    gsap.fromTo('.door--l', { rotateY: 0 }, { rotateY: 2.5, duration: .07, yoyo: true, repeat: 1 });
+    gsap.fromTo('.door--r', { rotateY: 0 }, { rotateY: -2.5, duration: .07, yoyo: true, repeat: 1 });
+    dustPuff();
+    if (knocks < 3) {
+      const L = LEVELS[knocks - 1];
+      if (breathe) breathe.kill();
+      breathe = gsap.timeline({ repeat: -1, yoyo: true, defaults: { duration: 1.6, ease: 'sine.inOut' } })
+        .fromTo('.portal__beyond', { opacity: L.b }, { opacity: L.b + .12 }, 0)
+        .fromTo('.portal__seam', { opacity: L.s }, { opacity: Math.min(1, L.s + .15) }, 0)
+        .fromTo('.portal__rays', { opacity: L.r }, { opacity: L.r + .08 }, 0);
+      $('#ctaText').textContent = knocks === 1 ? 'Knock again…' : 'Once more…';
+    } else {
+      startMusic();                       // inside the tap, so phones allow it
+      phase = 'opening';
+      setTimeout(openInvite, 420);
+    }
   }
 
   let opened = false, openTl = null;
   function openInvite() {
-    if (opened) { if (openTl) openTl.timeScale(3); return; } // second tap fast-forwards
+    if (opened) { if (openTl) openTl.timeScale(3); return; } // a further tap fast-forwards
     opened = true;
-    if (prelude) prelude.progress(1);
+    phase = 'opening';
+    if (intro) intro.progress(1);
+    if (breathe) { breathe.kill(); breathe = null; }
     startMusic();
 
     if (!motion) {
@@ -195,12 +317,14 @@
     const hero = heroIntro().pause(); // from-states apply now, so nothing flashes before its cue
 
     openTl = gsap.timeline({ onComplete: finishOpen })
+      .call(() => window.SFX && SFX.latch(), null, .05)
       .to('.portal__halo, .gate__top, .gate__bottom', { opacity: 0, duration: .45, ease: 'power2.out' }, 0)
       .to('.portal__seam', { opacity: 1, scaleY: 1, duration: .55, ease: 'power2.out' }, .1)
       // unlatch: a small inward nudge before the swing
       .to('.door--l', { rotateY: 5, duration: .2, ease: 'power1.inOut', yoyo: true, repeat: 1 }, .45)
       .to('.door--r', { rotateY: -5, duration: .2, ease: 'power1.inOut', yoyo: true, repeat: 1 }, .45)
       .addLabel('swing', .95)
+      .call(() => window.SFX && SFX.creak(2.3), null, 'swing')
       .to('.door--l', { rotateY: 108, duration: 2.5, ease: 'power3.inOut' }, 'swing')
       .to('.door--r', { rotateY: -108, duration: 2.5, ease: 'power3.inOut' }, 'swing')
       .to('.door__shade', { opacity: 1, duration: 2, ease: 'power2.in' }, 'swing')
@@ -210,6 +334,7 @@
       .fromTo('.portal__rays', { rotate: -8 }, { rotate: 22, duration: 4.5, ease: 'none' }, 'swing')
       .call(() => FX.burst(cx, cy, 70, 0), null, 'swing+=.35')
       .addLabel('push', 'swing+=1.55')
+      .call(() => { if (window.SFX) { SFX.whoosh(1.9); SFX.ambience.stop(2.5); } }, null, 'push')
       .to('.gate__scene', { scale: 6, duration: 1.8, ease: 'power3.in' }, 'push')
       .to('.gate__wall', { scale: 1.7, opacity: 0, duration: 1.6, ease: 'power2.in' }, 'push')
       .to('.portal__rays', { opacity: 0, duration: 1.2 }, 'push+=.4')
@@ -245,12 +370,19 @@
     if (motion) setupReveals();
   }
 
-  openBtn.addEventListener('click', openInvite);
-  gate.addEventListener('click', (e) => { if (e.target !== openBtn && !openBtn.contains(e.target)) openInvite(); });
+  // Taps act on finger-up (instant, never swallowed as a double-tap, and still unlocks sound).
+  // Keyboard presses arrive as clicks with detail 0.
+  const gateTap = () => {
+    if (phase === 'begin') begin();
+    else if (phase === 'doors') knock();
+    else if (phase === 'opening' && openTl) openTl.timeScale(3);
+  };
+  gate.addEventListener('pointerup', (e) => { if (e.target.closest('#skipBtn')) return; if (e.isPrimary !== false) gateTap(); });
+  gate.addEventListener('click', (e) => { if (e.detail === 0 && !e.target.closest('#skipBtn')) gateTap(); });
 
   // Wait briefly for the fonts so the Bismillah and the seal letters render in the right faces
   Promise.race([document.fonts ? document.fonts.ready : Promise.resolve(), new Promise((r) => setTimeout(r, 1800))])
-    .then(() => { runPrelude(); preloadYouTube(); });
+    .then(() => { setupIntro(); preloadYouTube(); });
 
   /* ───────── Scroll reveals ───────── */
   function setupReveals() {
