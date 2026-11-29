@@ -42,7 +42,7 @@ window.INVITE = {
     // To stream a YouTube video instead, put its ID here, e.g. youtubeId: "rHawlolgIvs".
     youtubeId: "",
     startAt: 0,
-    src: "assets/audio/barat.mp3?v=2",
+    src: "assets/audio/barat.mp3?v=3",
     volume: 0.7,
   },
 
