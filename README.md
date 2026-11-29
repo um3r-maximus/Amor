@@ -60,9 +60,11 @@ If the address ever changes, update `CNAME` and the `og:url`, `og:image` and `ca
   shows *"An invitation for Khala Nasreen & family"* on the doors.
   (Use `%20` for spaces.)
 
-The WhatsApp preview image is `assets/img/og.jpg`. It contains no placeholder details, so it doesn't
-need regenerating. To restyle it, edit `tools/og.html`, serve the repo
-(`python3 -m http.server 8765`) and run `node tools/make-og.js` (needs Playwright).
+The WhatsApp preview image is `assets/img/barat-preview.jpg` (1200×630). It's linked with a plain address,
+with no `?v=` on the end, because WhatsApp skips preview images whose address has a query. To restyle it, edit
+`tools/og.html`, serve the repo (`python3 -m http.server 8765`) and run `node tools/make-og.js`. If you change the
+image after sharing, also save it under a **new file name** and update the `og:image` tags. WhatsApp caches
+previews per link, so a fresh file name makes it fetch the new image.
 
 ## After editing
 
