@@ -38,12 +38,12 @@ window.INVITE = {
   contacts: ["0332 555 8204", "0336 555 8204"],
 
   music: {
-    // Streams through YouTube's official embedded player.
-    // To use your own MP3 instead, set youtubeId: "" and put the file at the src path.
-    youtubeId: "rHawlolgIvs",       // "Blue – Yung Kai (Wedding Entrance Ver.)", piano by James Wong
-    startAt: 0,                     // seconds into the track to begin
-    src: "assets/audio/barat.mp3",
-    volume: 0.6,
+    // The soundtrack: an MP3 in the site (extracted from the couple's WhatsApp video). It loops.
+    // To stream a YouTube video instead, put its ID here, e.g. youtubeId: "rHawlolgIvs".
+    youtubeId: "",
+    startAt: 0,
+    src: "assets/audio/barat.mp3?v=2",
+    volume: 0.7,
   },
 
   // Default greeting on the doors. A link like  …/?to=Khala%20Nasreen  shows

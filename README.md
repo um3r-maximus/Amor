@@ -34,12 +34,12 @@ Edit **`assets/js/invite.config.js`**. Every value in `[brackets]` is a placehol
 
 ## 2 · Music
 
-The soundtrack is **"Blue – Yung Kai (Wedding Entrance Ver.)"**, piano by James Wong. It streams through
-YouTube's official embedded player (`music.youtubeId` in the config). It starts when the guest taps the
-seal, fades in, and a small "now playing" credit appears. The ♪ button mutes and unmutes it.
+The soundtrack is **`assets/audio/barat.mp3`**, extracted from the couple's WhatsApp video (37 s, trimmed,
+with a soft fade in and out so it loops smoothly). It starts silently on the guest's "Tap to begin" and fades in
+as the doors open. The ♪ button mutes and unmutes it.
 
-To use your own file instead, set `youtubeId: ""` and put the track at **`assets/audio/barat.mp3`**
-(under about 3 MB; 128 kbps is plenty). A local file starts faster and plays the most reliably on iPhones.
+To change it, replace that file (under about 3 MB; 128 kbps is plenty) and bump the `?v=` on `music.src` in
+`assets/js/invite.config.js`. To stream a YouTube video instead, set `music.youtubeId`.
 
 ## 3 · Publish on GitHub Pages
 

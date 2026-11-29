@@ -159,7 +159,7 @@
     wantFade = true;
     setMusicUi(true);
     if (music.youtubeId) { if (yt && ytReady) fadeYT(); }
-    else if (audio) { audio.muted = false; fadeIn((v) => { audio.volume = v; }); }
+    else if (audio) { try { audio.currentTime = 0; } catch (e) {} audio.muted = false; fadeIn((v) => { audio.volume = v; }); }   // start the song from its opening
   }
   musicBtn.addEventListener('click', () => {
     if (yt && ytReady) {
