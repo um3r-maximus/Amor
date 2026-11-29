@@ -1,18 +1,21 @@
 # Ramsha's Barat: Cinematic Invitation
 
 A mobile-first digital invitation from **Mr. & Mrs. Rafiq and family** to their relatives and
-friends for Ramsha's **Barat**. Guests open a link (usually from WhatsApp), tap the gold seal, and:
+friends for Ramsha's **Barat**. Guests open a link (usually from WhatsApp), tap **once** on the
+"Tap to begin" seal, and everything else plays by itself:
 
-1. **Prelude**: a gold thread draws across the dark screen and the Bismillah reveals right to left.
-2. **The palace doors**: carved Mughal doors in a jali arch. The R·G wax seal splits as the doors
-   swing inward in real 3D, light floods through, and the camera pushes through the doorway.
-3. **Night courtyard**: lanterns sway, a crescent moon and the palace skyline appear, and the names
+1. **Prelude**: night ambience, a gold thread, and the Bismillah written right to left; then film-style
+   title cards ("Mr. & Mrs. Rafiq present… an evening under the stars… for [guest]").
+2. **Approach shot**: from the starry sky through clouds, down to the palace and into its glowing doorway.
+3. **The palace doors**: carved Mughal doors in a jali arch, with light breathing through the lattice. The R | U
+   seal letters glow, then the seal splits as the doors swing open in 3D, and the camera pushes through the light.
+4. **Night courtyard**: lanterns sway, a crescent moon and the palace skyline appear, and the names
    reveal letter by letter in gold foil while rose petals and gold dust drift down.
-4. **Verse** (Ar-Rum 30:21), **One Promise** (hand-and-ring photos in arched frames),
+5. **Verse** (Ar-Rum 30:21), **One Promise** (hand-and-ring photos in arched frames),
    **The Barat** card (date, time, venue, live countdown, Add to Calendar, Directions),
    and a closing dua with a petal shower.
 
-Music starts when the seal is tapped, and there are controls for music and to pause animations.
+The music starts silently on that first tap and fades in as the doors open. There are controls for music and to pause animations.
 People with "reduce motion" turned on get a calm, fade-only version.
 
 ---

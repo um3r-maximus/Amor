@@ -29,18 +29,18 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cinzel+Decorative:wght@400;700&family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Pinyon+Script&display=swap">
   <!-- Urdu Nastaliq, subset to only the glyphs we use (keeps it tiny) -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@500&display=swap&text=%20%D8%A7%D8%A8%D8%AA%D8%AF%D8%B1%D8%B4%D8%B9%D9%85%D9%86%D9%88%DA%A9%DB%81%DB%8C">
-  <link rel="stylesheet" href="assets/css/main.css?v=13">
+  <link rel="stylesheet" href="assets/css/main.css?v=14">
 
   <script>document.documentElement.classList.replace('no-js', 'js');</script>
-  <script defer src="assets/js/invite.config.js?v=13"></script>
-  <script defer src="assets/vendor/gsap.min.js?v=13"></script>
-  <script defer src="assets/vendor/ScrollTrigger.min.js?v=13"></script>
-  <script defer src="assets/js/fx.js?v=13"></script>
-  <script defer src="assets/js/gate.js?v=13"></script>
-  <script defer src="assets/js/sound.js?v=13"></script>
-  <script defer src="assets/js/fireworks.js?v=13"></script>
-  <script defer src="assets/js/card.js?v=13"></script>
-  <script defer src="assets/js/main.js?v=13"></script>
+  <script defer src="assets/js/invite.config.js?v=14"></script>
+  <script defer src="assets/vendor/gsap.min.js?v=14"></script>
+  <script defer src="assets/vendor/ScrollTrigger.min.js?v=14"></script>
+  <script defer src="assets/js/fx.js?v=14"></script>
+  <script defer src="assets/js/gate.js?v=14"></script>
+  <script defer src="assets/js/sound.js?v=14"></script>
+  <script defer src="assets/js/fireworks.js?v=14"></script>
+  <script defer src="assets/js/card.js?v=14"></script>
+  <script defer src="assets/js/main.js?v=14"></script>
 </head>
 <body>
   <!-- Persistent night sky + particle canvas -->
@@ -117,16 +117,15 @@
           <i class="portal__seam" aria-hidden="true"></i>
         </div>
         <div class="portal__frame" aria-hidden="true"></div>
-        <div class="dust" aria-hidden="true"></div>
-        <button type="button" class="portal__open" id="openBtn" aria-label="Knock to open the invitation">
+        <span class="seal-glow" aria-hidden="true"></span>
+        <button type="button" class="portal__open" id="openBtn" aria-label="Open the invitation">
           <span class="portal__halo"></span>
         </button>
       </div>
 
       <div class="gate__bottom">
         <p class="gate__urdu" lang="ur" dir="rtl">دعوت نامہ</p>
-        <p class="gate__cta"><span id="ctaText">Knock three times to enter</span></p>
-        <p class="knocks" aria-hidden="true"><i></i><i></i><i></i></p>
+        <p class="gate__cta"><span id="ctaText">Welcome</span></p>
       </div>
     </div>
   </section>
