@@ -37,6 +37,7 @@
       : `${clock(start)} ${cfg.barat.timeNote || ''}`.trim(),
     initialB: (cfg.bride || 'R').trim().charAt(0).toUpperCase(),
     initialG: (cfg.groom || '').replace(/[\[\]]/g, '').trim().charAt(0).toUpperCase() || '♥',
+    contacts: cfg.contacts || [],
     venueName: cfg.venue.name,
     venueCity: cfg.venue.city,
   };
@@ -49,6 +50,22 @@
   $('.date').setAttribute('aria-label', `${values.weekday}, ${fmt({ day: 'numeric', month: 'long', year: 'numeric' })}`);
   $('#names').setAttribute('aria-label', `${cfg.bride} with ${groomClean}`);
   document.title = `${cfg.bride}'s Barat — An Invitation`;
+
+  // Contact numbers: tap to call (local 03xx… → +923xx…)
+  const contactList = $('#contactList');
+  if (contactList) {
+    if (!values.contacts.length) contactList.parentElement.remove();
+    values.contacts.forEach((num) => {
+      const digits = String(num).replace(/\D/g, '');
+      const intl = digits.startsWith('0') ? '+92' + digits.slice(1) : '+' + digits;
+      const a = document.createElement('a');
+      a.className = 'btn contact__num'; a.href = 'tel:' + intl;
+      a.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>';
+      a.append(num);
+      a.setAttribute('aria-label', 'Call ' + num);
+      contactList.appendChild(a);
+    });
+  }
 
   // Split names into letters for the per-glyph reveal
   $$('[data-split]').forEach((el) => {
@@ -380,7 +397,9 @@
       gsap.timeline({ scrollTrigger: { trigger: card, start: 'top 82%', once: true } })
         .fromTo(frame, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.6, ease: 'power3.inOut', clearProps: 'clipPath' })
         .fromTo(cap, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: .9, ease: 'power2.out' }, '-=.5');
-      gsap.fromTo(img, { scale: 1.28, yPercent: -5 }, { scale: 1.06, yPercent: 5, ease: 'none',
+      // gentle drift; the 'fit' card (Save the Date) barely moves so its lettering always stays in frame
+      const fit = card.classList.contains('arch-card--fit');
+      gsap.fromTo(img, fit ? { scale: 1 } : { scale: 1.28, yPercent: -5 }, { ...(fit ? { scale: 1.04 } : { scale: 1.06, yPercent: 5 }), ease: 'none',
         scrollTrigger: { trigger: card, start: 'top bottom', end: 'bottom top', scrub: true } });
     });
 

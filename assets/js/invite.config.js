@@ -31,6 +31,9 @@ window.INVITE = {
     mapsUrl: "https://www.google.com/maps/search/?api=1&query=Signature%20Marquee%20Koral%20Chowk%20Islamabad&query_place_id=ChIJBw1E_3_s3zgR1CHRcgqJxtQ",
   },
 
+  // Phone numbers shown near the end of the invitation (and on the downloadable card)
+  contacts: ["0332 555 8204", "0336 555 8204"],
+
   music: {
     // Streams through YouTube's official embedded player.
     // To use your own MP3 instead, set youtubeId: "" and put the file at the src path.

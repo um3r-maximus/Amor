@@ -131,7 +131,10 @@
     text(ctx, v.time.toUpperCase(), 1405, '500 38px "Cinzel"', '#f3dc9a', { spacing: 7 });
     text(ctx, v.venueName, 1490, '600 58px "Cormorant Garamond"', '#f6ecd6');
     text(ctx, v.venueCity, 1546, 'italic 400 40px "Cormorant Garamond"', '#d9ccb0');
-    text(ctx, 'شادی مبارک', 1648, '500 44px "Noto Nastaliq Urdu"', '#c9a24a', { dir: 'rtl' });
+    if (v.contacts && v.contacts.length) {
+      text(ctx, v.contacts.join('  ·  '), 1596, '500 30px "Cinzel"', '#f3dc9a', { spacing: 4 });
+    }
+    text(ctx, 'شادی مبارک', 1676, '500 40px "Noto Nastaliq Urdu"', '#c9a24a', { dir: 'rtl' });
 
     return cv;
   }

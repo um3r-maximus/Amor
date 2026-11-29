@@ -29,18 +29,18 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cinzel+Decorative:wght@400;700&family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Pinyon+Script&display=swap">
   <!-- Urdu Nastaliq, subset to only the glyphs we use (keeps it tiny) -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@500&display=swap&text=%20%D8%A7%D8%A8%D8%AA%D8%AF%D8%B1%D8%B4%D8%B9%D9%85%D9%86%D9%88%DA%A9%DB%81%DB%8C">
-  <link rel="stylesheet" href="assets/css/main.css?v=14">
+  <link rel="stylesheet" href="assets/css/main.css?v=15">
 
   <script>document.documentElement.classList.replace('no-js', 'js');</script>
-  <script defer src="assets/js/invite.config.js?v=14"></script>
-  <script defer src="assets/vendor/gsap.min.js?v=14"></script>
-  <script defer src="assets/vendor/ScrollTrigger.min.js?v=14"></script>
-  <script defer src="assets/js/fx.js?v=14"></script>
-  <script defer src="assets/js/gate.js?v=14"></script>
-  <script defer src="assets/js/sound.js?v=14"></script>
-  <script defer src="assets/js/fireworks.js?v=14"></script>
-  <script defer src="assets/js/card.js?v=14"></script>
-  <script defer src="assets/js/main.js?v=14"></script>
+  <script defer src="assets/js/invite.config.js?v=15"></script>
+  <script defer src="assets/vendor/gsap.min.js?v=15"></script>
+  <script defer src="assets/vendor/ScrollTrigger.min.js?v=15"></script>
+  <script defer src="assets/js/fx.js?v=15"></script>
+  <script defer src="assets/js/gate.js?v=15"></script>
+  <script defer src="assets/js/sound.js?v=15"></script>
+  <script defer src="assets/js/fireworks.js?v=15"></script>
+  <script defer src="assets/js/card.js?v=15"></script>
+  <script defer src="assets/js/main.js?v=15"></script>
 </head>
 <body>
   <!-- Persistent night sky + particle canvas -->
@@ -172,21 +172,21 @@
       <div class="story__grid">
         <figure class="arch-card">
           <div class="arch-card__frame">
-            <div class="arch-card__inner"><img src="assets/img/story/promise-560.webp" srcset="assets/img/story/promise-560.webp 560w, assets/img/story/promise-900.webp 900w" sizes="(min-width: 900px) 300px, 78vw" width="560" height="841" loading="lazy" decoding="async" alt="A groom gently slides a ring onto his bride's finger"></div>
-          </div>
-          <figcaption>A promise, gently made</figcaption>
-        </figure>
-        <figure class="arch-card">
-          <div class="arch-card__frame">
-            <div class="arch-card__inner"><img src="assets/img/story/together-560.webp" srcset="assets/img/story/together-560.webp 560w, assets/img/story/together-900.webp 900w" sizes="(min-width: 900px) 300px, 78vw" width="560" height="841" loading="lazy" decoding="async" alt="Two hands resting together, an engagement ring catching the light"></div>
-          </div>
-          <figcaption>Two hands, one path</figcaption>
-        </figure>
-        <figure class="arch-card">
-          <div class="arch-card__frame">
-            <div class="arch-card__inner"><img src="assets/img/story/blessed-560.webp" srcset="assets/img/story/blessed-560.webp 560w, assets/img/story/blessed-900.webp 900w" sizes="(min-width: 900px) 300px, 78vw" width="560" height="842" loading="lazy" decoding="async" alt="Bride and groom's hands held together, both wedding rings visible against her lace"></div>
+            <div class="arch-card__inner"><img src="assets/img/story/blessed-560.webp" srcset="assets/img/story/blessed-560.webp 560w, assets/img/story/blessed-900.webp 900w" sizes="(min-width: 900px) 290px, 78vw" width="560" height="842" loading="lazy" decoding="async" alt="Bride and groom's hands held together, both wedding rings visible against her lace"></div>
           </div>
           <figcaption>Bound by love, blessed by duas</figcaption>
+        </figure>
+        <figure class="arch-card">
+          <div class="arch-card__frame">
+            <div class="arch-card__inner"><img src="assets/img/story/venue-560.webp" srcset="assets/img/story/venue-560.webp 560w, assets/img/story/venue-739.webp 739w" sizes="(min-width: 900px) 290px, 78vw" width="560" height="314" loading="lazy" decoding="async" style="object-position: 58% 50%" alt="The lit entrance of Signature Marquee at night"></div>
+          </div>
+          <figcaption>Signature Marquee · where we celebrate</figcaption>
+        </figure>
+        <figure class="arch-card arch-card--fit">
+          <div class="arch-card__frame">
+            <div class="arch-card__inner"><span class="arch-card__blur" aria-hidden="true" style="background-image: url('assets/img/story/savedate-560.webp')"></span><img src="assets/img/story/savedate-560.webp" srcset="assets/img/story/savedate-560.webp 560w, assets/img/story/savedate-626.webp 626w" sizes="(min-width: 900px) 290px, 78vw" width="560" height="518" loading="lazy" decoding="async" alt="Save the Date, in white script over a couple walking hand in hand"></div>
+          </div>
+          <figcaption>1 January 2027</figcaption>
         </figure>
       </div>
     </section>
@@ -274,6 +274,10 @@
       <p class="closing__sign reveal">With love,</p>
       <p class="closing__hosts reveal" data-bind="hosts"></p>
       <p class="closing__family reveal">and family</p>
+      <div class="contact reveal">
+        <p class="eyebrow">For any queries</p>
+        <div class="contact__list" id="contactList"></div>
+      </div>
       <p class="closing__urdu reveal" lang="ur" dir="rtl">شادی مبارک</p>
     </footer>
   </main>

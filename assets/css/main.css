@@ -629,6 +629,21 @@ html:not(.js) .prelude { display: none; }
   inline-size: 100%; block-size: 100%;
   object-fit: cover;
 }
+/* Whole-image card: the photo is shown complete and centred, over a blurred copy of itself */
+.arch-card--fit .arch-card__inner { position: relative; isolation: isolate; }
+.arch-card__blur {
+  position: absolute; inset: -12%; z-index: -1;
+  background: center / cover no-repeat;
+  filter: blur(18px) brightness(.6) saturate(1.1);
+  transform: scale(1.15);
+}
+.arch-card--fit .arch-card__frame img { position: relative; object-fit: contain; object-position: 50% 50%; background: transparent; }
+
+/* Contact numbers near the end */
+.contact { margin: 2.4em 0 0; display: grid; justify-items: center; gap: 12px; }
+.contact__list { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.contact__num { letter-spacing: .12em; font-variant-numeric: lining-nums tabular-nums; }
+
 .arch-card figcaption {
   margin-top: 18px;
   font-style: italic;
