@@ -22,7 +22,12 @@
   const clock = (d) => new Intl.DateTimeFormat('en-US', { timeZone: tz, hour: 'numeric', minute: '2-digit' }).format(d);
 
   const groomClean = cfg.groom;
+  const gp = cfg.groomParent || null;
   const values = {
+    groomRelation: gp ? gp.relation || 'son of' : '',
+    groomRank: gp ? gp.rank || '' : '',
+    groomParentName: gp ? gp.name || '' : '',
+    groomParentLine: gp ? [gp.rank, gp.name].filter(Boolean).join(' ') : '',
     guest: to ? (/family/i.test(to) ? to : `${to} & family`) : cfg.defaultGuest,
     hosts: cfg.hosts,
     hostsFamily: cfg.hostsFamily,
@@ -48,7 +53,8 @@
     if (el.hidden && v) el.hidden = false;
   });
   $('.date').setAttribute('aria-label', `${values.weekday}, ${fmt({ day: 'numeric', month: 'long', year: 'numeric' })}`);
-  $('#names').setAttribute('aria-label', `${cfg.bride} with ${groomClean}`);
+  $('#names').setAttribute('aria-label', `${cfg.bride} with ${groomClean}` + (gp ? `, ${values.groomRelation} ${values.groomParentLine}` : ''));
+  if (!gp) $('#groomParent').remove();
   document.title = `${cfg.bride} & ${groomClean} · Barat Invitation`;
 
   // Contact numbers: tap to call (local 03xx… → +923xx…)
@@ -346,6 +352,7 @@
       .from('.name--bride .ch', { ...ch, clearProps: 'filter' }, '-=.45')
       .from('.names__with', { opacity: 0, scale: .5, duration: 1, ease: 'back.out(2.2)' }, '-=.55')
       .from('.name--groom .ch', { ...ch, clearProps: 'filter' }, '-=.55')
+      .from('.groom-parent > *', { opacity: 0, y: 10, filter: 'blur(6px)', duration: .9, stagger: .18, ease: 'power2.out', clearProps: 'filter' }, '-=.35')
       .fromTo('.names .ch', { backgroundPosition: '0% 0' }, { backgroundPosition: '100% 0', duration: 1.6, ease: 'power2.inOut', stagger: .05 }, '-=.7')
       .from('.scroll-cue', { opacity: 0, y: 8, duration: .9 }, '-=.5');
   }

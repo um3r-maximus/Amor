@@ -528,6 +528,24 @@ html:not(.js) .prelude { display: none; }
   line-height: 1.3;
   margin: .1em 0 .05em;
 }
+.groom-parent {
+  margin: .5em 0 0;
+  display: grid; justify-items: center; gap: .15em;
+}
+.groom-parent__rel {
+  font-family: var(--f-script);
+  font-size: clamp(1.4rem, 1.2rem + 1vw, 1.9rem);
+  color: var(--ivory);
+  line-height: 1.2;
+}
+.groom-parent__name {
+  font-family: var(--f-caps); font-weight: 500;
+  font-size: clamp(.88rem, .8rem + .5vw, 1.1rem);
+  letter-spacing: .22em; text-transform: uppercase;
+  color: var(--gold-hi);
+  text-wrap: balance;
+  max-inline-size: 18em;
+}
 .hero__date {
   margin: .6em 0 0;
   font-family: var(--f-caps);

@@ -34,18 +34,18 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cinzel+Decorative:wght@400;700&family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Pinyon+Script&display=swap">
   <!-- Urdu Nastaliq, subset to only the glyphs we use (keeps it tiny) -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@500&display=swap&text=%20%D8%A7%D8%A8%D8%AA%D8%AF%D8%B1%D8%B4%D8%B9%D9%85%D9%86%D9%88%DA%A9%DB%81%DB%8C">
-  <link rel="stylesheet" href="assets/css/main.css?v=16">
+  <link rel="stylesheet" href="assets/css/main.css?v=18">
 
   <script>document.documentElement.classList.replace('no-js', 'js');</script>
-  <script defer src="assets/js/invite.config.js?v=16"></script>
-  <script defer src="assets/vendor/gsap.min.js?v=16"></script>
-  <script defer src="assets/vendor/ScrollTrigger.min.js?v=16"></script>
-  <script defer src="assets/js/fx.js?v=16"></script>
-  <script defer src="assets/js/gate.js?v=16"></script>
-  <script defer src="assets/js/sound.js?v=16"></script>
-  <script defer src="assets/js/fireworks.js?v=16"></script>
-  <script defer src="assets/js/card.js?v=16"></script>
-  <script defer src="assets/js/main.js?v=16"></script>
+  <script defer src="assets/js/invite.config.js?v=18"></script>
+  <script defer src="assets/vendor/gsap.min.js?v=18"></script>
+  <script defer src="assets/vendor/ScrollTrigger.min.js?v=18"></script>
+  <script defer src="assets/js/fx.js?v=18"></script>
+  <script defer src="assets/js/gate.js?v=18"></script>
+  <script defer src="assets/js/sound.js?v=18"></script>
+  <script defer src="assets/js/fireworks.js?v=18"></script>
+  <script defer src="assets/js/card.js?v=18"></script>
+  <script defer src="assets/js/main.js?v=18"></script>
 </head>
 <body>
   <!-- Persistent night sky + particle canvas -->
@@ -154,6 +154,10 @@
           <span class="names__with">with</span>
           <span class="name name--groom" data-bind="groom" data-split></span>
         </h1>
+        <p class="groom-parent" id="groomParent">
+          <span class="groom-parent__rel" data-bind="groomRelation"></span>
+          <span class="groom-parent__name"><span data-bind="groomRank"></span> <span data-bind="groomParentName"></span></span>
+        </p>
         <a class="scroll-cue" href="#verse"><span>Scroll to celebrate</span><i aria-hidden="true"></i></a>
       </div>
     </section>

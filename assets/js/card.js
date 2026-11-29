@@ -110,31 +110,35 @@
 
     // content inside the arch
     text(ctx, 'بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ', 520, '56px "Amiri"', 'gold', { dir: 'rtl' });
-    rule(ctx, 568);
-    text(ctx, v.hosts.toUpperCase(), 650, '500 38px "Cinzel"', '#f6ecd6', { spacing: 6 });
-    text(ctx, 'request the honour of your presence', 712, 'italic 400 40px "Cormorant Garamond"', '#d9ccb0');
-    text(ctx, 'at the Barat of their beloved daughter', 762, 'italic 400 40px "Cormorant Garamond"', '#d9ccb0');
-    text(ctx, v.bride.toUpperCase(), 905, '400 116px "Cinzel Decorative"', 'gold', { spacing: 6, glow: 'rgba(201,162,74,.35)' });
-    text(ctx, 'with', 995, '76px "Pinyon Script"', '#f6ecd6');
-    text(ctx, v.groom.toUpperCase(), 1115, '400 116px "Cinzel Decorative"', 'gold', { spacing: 6, glow: 'rgba(201,162,74,.35)' });
-    rule(ctx, 1170, 220);
+    rule(ctx, 566);
+    text(ctx, v.hosts.toUpperCase(), 640, '500 31px "Cinzel"', '#f6ecd6', { spacing: 4 });
+    text(ctx, 'request the honour of your presence', 698, 'italic 400 40px "Cormorant Garamond"', '#d9ccb0');
+    text(ctx, 'at the Barat of their beloved daughter', 746, 'italic 400 40px "Cormorant Garamond"', '#d9ccb0');
+    text(ctx, v.bride.toUpperCase(), 870, '400 112px "Cinzel Decorative"', 'gold', { spacing: 6, glow: 'rgba(201,162,74,.35)' });
+    text(ctx, 'with', 952, '72px "Pinyon Script"', '#f6ecd6');
+    text(ctx, v.groom.toUpperCase(), 1062, '400 112px "Cinzel Decorative"', 'gold', { spacing: 6, glow: 'rgba(201,162,74,.35)' });
+    if (v.groomParentLine) {
+      text(ctx, v.groomRelation, 1122, '46px "Pinyon Script"', '#f6ecd6');
+      text(ctx, v.groomParentLine.toUpperCase(), 1170, '500 30px "Cinzel"', '#f3dc9a', { spacing: 5 });
+    }
+    rule(ctx, 1210, 220);
 
     // date row: WEEKDAY | 01 | MONTH YEAR
-    text(ctx, v.weekday.toUpperCase(), 1286, '500 34px "Cinzel"', '#f6ecd6', { spacing: 6, x: CX - 205 });
-    text(ctx, v.day, 1305, '600 112px "Cinzel"', 'gold');
+    text(ctx, v.weekday.toUpperCase(), 1318, '500 34px "Cinzel"', '#f6ecd6', { spacing: 6, x: CX - 205 });
+    text(ctx, v.day, 1337, '600 112px "Cinzel"', 'gold');
     const [month, year] = v.monthYear.split(' ');
-    text(ctx, month.toUpperCase(), 1270, '500 34px "Cinzel"', '#f6ecd6', { spacing: 6, x: CX + 205 });
-    text(ctx, year, 1314, '500 30px "Cinzel"', '#d9ccb0', { spacing: 6, x: CX + 205 });
+    text(ctx, month.toUpperCase(), 1302, '500 34px "Cinzel"', '#f6ecd6', { spacing: 6, x: CX + 205 });
+    text(ctx, year, 1346, '500 30px "Cinzel"', '#d9ccb0', { spacing: 6, x: CX + 205 });
     ctx.fillStyle = 'rgba(201,162,74,.8)';
-    ctx.fillRect(CX - 92, 1205, 1.6, 120); ctx.fillRect(CX + 92, 1205, 1.6, 120);
+    ctx.fillRect(CX - 92, 1240, 1.6, 116); ctx.fillRect(CX + 92, 1240, 1.6, 116);
 
-    text(ctx, v.time.toUpperCase(), 1405, '500 38px "Cinzel"', '#f3dc9a', { spacing: 7 });
-    text(ctx, v.venueName, 1490, '600 58px "Cormorant Garamond"', '#f6ecd6');
-    text(ctx, v.venueCity, 1546, 'italic 400 40px "Cormorant Garamond"', '#d9ccb0');
+    text(ctx, v.time.toUpperCase(), 1428, '500 38px "Cinzel"', '#f3dc9a', { spacing: 7 });
+    text(ctx, v.venueName, 1502, '600 58px "Cormorant Garamond"', '#f6ecd6');
+    text(ctx, v.venueCity, 1552, 'italic 400 40px "Cormorant Garamond"', '#d9ccb0');
     if (v.contacts && v.contacts.length) {
-      text(ctx, v.contacts.join('  ·  '), 1596, '500 30px "Cinzel"', '#f3dc9a', { spacing: 4 });
+      text(ctx, v.contacts.join('  ·  '), 1602, '500 30px "Cinzel"', '#f3dc9a', { spacing: 4 });
     }
-    text(ctx, 'شادی مبارک', 1676, '500 40px "Noto Nastaliq Urdu"', '#c9a24a', { dir: 'rtl' });
+    text(ctx, 'شادی مبارک', 1674, '500 40px "Noto Nastaliq Urdu"', '#c9a24a', { dir: 'rtl' });
 
     return cv;
   }

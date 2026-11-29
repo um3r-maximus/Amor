@@ -8,8 +8,11 @@ window.INVITE = {
   groom: "Umer",
 
   // Hosts: the bride's family, who are sending this invitation
-  hosts: "Mr. & Mrs. Rafiq",
-  hostsFamily: "Mr. & Mrs. Rafiq and family",
+  hosts: "Mr. & Mrs. Muhammad Rafiq",
+  hostsFamily: "Mr. & Mrs. Muhammad Rafiq and family",
+
+  // Shown under the groom's name
+  groomParent: { relation: "son of", rank: "Group Captain", name: "Masood Hussain" },
 
   barat: {
     // ISO date-time WITH the Pakistan offset (+05:00). Example: "2026-12-26T19:00:00+05:00"
