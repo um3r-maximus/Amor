@@ -1,10 +1,13 @@
 /* Fireworks: a temporary overlay canvas above the page, with synthesised sound.
-   Fireworks.prime()  — call inside a tap/click so the browser allows audio.
-   Fireworks.show({ duration, fade, focus }) — launch volleys for `duration` ms, then fade
-   visuals and sound out together over `fade` ms, and clean up. */
+   Fireworks.prime()            call inside a tap/click so the browser allows audio
+   Fireworks.show({ duration, fade, focus })
+                                volleys for `duration` ms, then a slow fade (visuals + sound)
+   Fireworks.tap(x, y)          one rocket from the bottom that bursts into hearts at (x, y)
+   The canvas exists only while something is in the sky. */
 (function () {
   const TAU = Math.PI * 2;
   const rand = (a, b) => a + Math.random() * (b - a);
+  const pick = (arr) => arr[(Math.random() * arr.length) | 0];
   const PALETTES = [
     ['#fff3c4', '#f3dc9a', '#ffd36b'],          // gold
     ['#ff8fa8', '#ff5c7d', '#ffd0da'],          // rose
@@ -12,19 +15,27 @@
     ['#ffd36b', '#ff7a59', '#fff3c4'],          // amber
     ['#c8e6ff', '#fff6e0', '#f3dc9a'],          // silver-gold
   ];
+  const HEART_PALETTES = [
+    ['#ff4d6d', '#ff8fa3', '#ffccd5'],          // classic red-pink
+    ['#ff5c8a', '#ffd6e0', '#fff3c4'],          // pink + gold
+    ['#e11d48', '#fb7185', '#fecdd3'],          // deep rose
+    ['#f3dc9a', '#ffd36b', '#ff8fa8'],          // gold heart
+  ];
 
   /* ───────── Sound (Web Audio, generated live) ───────── */
-  let ac = null, master = null, noise = null;
+  let ac = null, master = null, showBus = null, tapBus = null, noise = null;
   function prime() {
     try {
       if (!ac) {
         const AC = window.AudioContext || window.webkitAudioContext;
         if (!AC) return;
         ac = new AC();
-        master = ac.createGain(); master.gain.value = 0;
         const comp = ac.createDynamicsCompressor();
         comp.threshold.value = -16; comp.ratio.value = 6;
+        master = ac.createGain(); master.gain.value = .9;
         master.connect(comp); comp.connect(ac.destination);
+        showBus = ac.createGain(); showBus.gain.value = 0; showBus.connect(master);
+        tapBus = ac.createGain(); tapBus.gain.value = .75; tapBus.connect(master);
         const len = ac.sampleRate * 2, buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
         for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
         noise = buf;
@@ -32,11 +43,11 @@
       if (ac.state === 'suspended') ac.resume();
     } catch (e) { ac = null; }
   }
-  function out(pan) {
-    if (ac.createStereoPanner) { const p = ac.createStereoPanner(); p.pan.value = pan; p.connect(master); return p; }
-    return master;
+  function out(bus, pan) {
+    if (ac.createStereoPanner) { const p = ac.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, pan)); p.connect(bus); return p; }
+    return bus;
   }
-  function whistle(pan, dur) {
+  function whistle(bus, pan, dur) {
     if (!ac) return;
     const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
     o.type = 'sine';
@@ -45,45 +56,43 @@
     g.gain.setValueAtTime(0, t);
     g.gain.linearRampToValueAtTime(.035, t + .05);
     g.gain.linearRampToValueAtTime(0, t + dur);
-    o.connect(g); g.connect(out(pan));
+    o.connect(g); g.connect(out(bus, pan));
     o.start(t); o.stop(t + dur + .05);
   }
-  function boom(pan, size) {
+  function boom(bus, pan, size) {
     if (!ac) return;
     const t = ac.currentTime;
-    // body of the bang: filtered noise
     const n = ac.createBufferSource(); n.buffer = noise;
     const lp = ac.createBiquadFilter(); lp.type = 'lowpass';
     lp.frequency.setValueAtTime(1800, t); lp.frequency.exponentialRampToValueAtTime(160, t + 1.1);
     const g = ac.createGain();
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.55 * size, t + .006);
     g.gain.exponentialRampToValueAtTime(.001, t + 1.4);
-    n.connect(lp); lp.connect(g); g.connect(out(pan));
+    n.connect(lp); lp.connect(g); g.connect(out(bus, pan));
     n.start(t, rand(0, 1)); n.stop(t + 1.5);
-    // low thump
     const o = ac.createOscillator(), og = ac.createGain();
     o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(38, t + .35);
     og.gain.setValueAtTime(.5 * size, t); og.gain.exponentialRampToValueAtTime(.001, t + .45);
-    o.connect(og); og.connect(out(pan)); o.start(t); o.stop(t + .5);
-    // glittery crackle afterwards
-    for (let i = 0; i < 14; i++) {
+    o.connect(og); og.connect(out(bus, pan)); o.start(t); o.stop(t + .5);
+    for (let i = 0; i < 12; i++) {
       const s = t + .25 + Math.random() * .9;
       const c = ac.createBufferSource(); c.buffer = noise;
       const hp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = rand(2500, 5000);
       const cg = ac.createGain();
       cg.gain.setValueAtTime(0, s); cg.gain.linearRampToValueAtTime(rand(.05, .12) * size, s + .003);
       cg.gain.exponentialRampToValueAtTime(.001, s + rand(.02, .05));
-      c.connect(hp); hp.connect(cg); cg.connect(out(pan + rand(-.2, .2)));
+      c.connect(hp); hp.connect(cg); cg.connect(out(bus, pan + rand(-.2, .2)));
       c.start(s, rand(0, 1.5)); c.stop(s + .06);
     }
   }
 
-  /* ───────── Visuals ───────── */
-  let cv = null, ctx = null, w = 0, h = 0, raf = 0, running = false;
+  /* ───────── Canvas ───────── */
+  let cv = null, ctx = null, w = 0, h = 0, raf = 0, running = false, last = 0;
   let rockets = [], sparks = [], flashes = [];
-  let alpha = 1, startT = 0, opts = null, nextLaunch = 0, launched = 0;
+  let show = null;            // { start, duration, fade, next, alpha }
+  let vibrated = 0;
   const cores = navigator.hardwareConcurrency || 4;
-  const BUDGET = cores <= 4 ? .6 : 1; // fewer sparks on low-end phones
+  const BUDGET = cores <= 4 ? .6 : 1;
 
   const glowCache = {};
   function glow(color) {
@@ -95,7 +104,8 @@
     return (glowCache[color] = c);
   }
 
-  function setup() {
+  function ensureCanvas() {
+    if (cv) return;
     cv = document.createElement('canvas');
     cv.className = 'fireworks';
     cv.setAttribute('aria-hidden', 'true');
@@ -115,96 +125,142 @@
     running = false; cancelAnimationFrame(raf);
     removeEventListener('resize', resize);
     if (cv) cv.remove();
-    cv = null; rockets = []; sparks = []; flashes = [];
-    if (master) master.gain.setValueAtTime(0, ac.currentTime);
+    cv = null; rockets = []; sparks = []; flashes = []; show = null;
+  }
+  function start() {
+    if (running) return;
+    running = true; last = 0;
+    raf = requestAnimationFrame(frame);
   }
 
-  function launch(x, targetY) {
+  /* ───────── Rockets & bursts ───────── */
+  function launch({ x, y, heart = false, fromShow = false } = {}) {
     const tx = x ?? rand(w * .1, w * .9);
-    const ty = targetY ?? rand(h * .12, h * .42);
-    const dur = rand(.75, 1.05);
-    rockets.push({ x: tx + rand(-30, 30), y: h + 10, tx, ty, t: 0, dur, sx: tx + rand(-30, 30), trail: [] });
-    whistle((tx / w) * 1.6 - .8, dur);
-    launched++;
-  }
-  function explode(x, y) {
-    const pal = PALETTES[(Math.random() * PALETTES.length) | 0];
-    const kind = Math.random();
-    const count = Math.round((kind < .2 ? 170 : rand(110, 150)) * BUDGET);
-    const power = rand(170, 290);
-    for (let i = 0; i < count; i++) {
-      const a = (i / count) * TAU + rand(-.05, .05);
-      // ring burst vs. peony (filled sphere)
-      const sp = kind < .25 ? power : power * Math.sqrt(Math.random());
-      sparks.push({
-        x, y, px: x, py: y,
-        vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
-        life: 1, decay: rand(.32, .55), color: pal[(Math.random() * pal.length) | 0],
-        size: rand(1.6, 3), glitter: Math.random() < .35,
-      });
-    }
-    flashes.push({ x, y, r: power * .9, life: 1 });
-    boom((x / w) * 1.6 - .8, rand(.7, 1));
-    if (launched <= 2 && navigator.vibrate) { try { navigator.vibrate(25); } catch (e) {} }
+    const ty = y ?? rand(h * .12, h * .42);
+    const dur = heart ? rand(.6, .8) : rand(.75, 1.05);
+    const sx = tx + rand(-30, 30);
+    rockets.push({ sx, tx, ty, t: 0, dur, trail: [], heart, fromShow });
+    whistle(fromShow ? showBus : tapBus, (tx / w) * 1.6 - .8, dur);
   }
 
+  function addSpark(x, y, vx, vy, color, o) {
+    sparks.push({ x, y, px: x, py: y, vx, vy, life: 1, color, ...o });
+  }
+
+  function explode(r) {
+    const { tx: x, ty: y, heart, fromShow } = r;
+    const bus = fromShow ? showBus : tapBus;
+    if (heart) {
+      // Heart outline from the classic parametric curve; two nested hearts for fullness
+      const pal = pick(HEART_PALETTES);
+      const n = Math.round(90 * BUDGET), scale = rand(8.5, 11), tilt = rand(-.25, .25);
+      const cs = Math.cos(tilt), sn = Math.sin(tilt);
+      for (const k of [1, .55]) {
+        const m = k === 1 ? n : Math.round(n * .5);
+        for (let i = 0; i < m; i++) {
+          const t = (i / m) * TAU;
+          const hx = 16 * Math.pow(Math.sin(t), 3);
+          const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+          const vx = (hx * cs - hy * sn) * scale * k, vy = (hx * sn + hy * cs) * scale * k;
+          addSpark(x, y, vx, vy, pick(pal), {
+            decay: rand(.38, .5), size: k === 1 ? rand(2.2, 3.2) : rand(1.6, 2.4),
+            glitter: Math.random() < .25, drag: .955, grav: 26, fromShow,
+          });
+        }
+      }
+      // a few twinkling embers inside
+      for (let i = 0; i < 18 * BUDGET; i++) {
+        const a = rand(0, TAU), sp = rand(10, 60);
+        addSpark(x, y, Math.cos(a) * sp, Math.sin(a) * sp, '#fff3c4', { decay: rand(.6, .9), size: 1.4, glitter: true, drag: .95, grav: 20, fromShow });
+      }
+      flashes.push({ x, y, r: 120, life: 1, fromShow });
+      boom(bus, (x / w) * 1.6 - .8, fromShow ? .8 : .6);
+    } else {
+      const pal = pick(PALETTES);
+      const ring = Math.random() < .25;
+      const count = Math.round((ring ? 170 : rand(110, 150)) * BUDGET);
+      const power = rand(170, 290);
+      for (let i = 0; i < count; i++) {
+        const a = (i / count) * TAU + rand(-.05, .05);
+        const sp = ring ? power : power * Math.sqrt(Math.random());
+        addSpark(x, y, Math.cos(a) * sp, Math.sin(a) * sp, pick(pal), {
+          decay: rand(.32, .55), size: rand(1.6, 3), glitter: Math.random() < .35, drag: .975, grav: 70, fromShow,
+        });
+      }
+      flashes.push({ x, y, r: power * .9, life: 1, fromShow });
+      boom(bus, (x / w) * 1.6 - .8, rand(.7, 1));
+    }
+    if (vibrated < 2 && navigator.vibrate) { vibrated++; try { navigator.vibrate(25); } catch (e) {} }
+  }
+
+  /* ───────── Frame loop ───────── */
   function frame(now) {
     if (!running) return;
-    const dt = Math.min(.05, (now - (frame.last || now)) / 1000); frame.last = now;
-    const elapsed = now - startT;
+    const dt = Math.min(.05, (now - (last || now)) / 1000); last = now;
 
-    // schedule volleys during the show
-    const taper = opts.duration + opts.fade * .55;
-    if (elapsed < taper && now >= nextLaunch) {
-      const late = Math.max(0, (elapsed - opts.duration) / (taper - opts.duration)); // 0 → 1 while tapering
-      if (Math.random() < .4 * (1 - late)) { launch(); launch(); } else launch();
-      nextLaunch = now + rand(240, 480) * (1 + late * 2.5);
+    // the timed show: volleys, then a taper + fade that only affects the show's own fireworks
+    let showAlpha = 1;
+    if (show) {
+      const elapsed = now - show.start;
+      const taper = show.duration + show.fade * .55;
+      if (elapsed < taper && now >= show.next) {
+        const late = Math.max(0, (elapsed - show.duration) / (taper - show.duration));
+        const heart = Math.random() < .18;
+        if (Math.random() < .4 * (1 - late)) { launch({ fromShow: true }); launch({ fromShow: true }); }
+        else launch({ fromShow: true, heart });
+        show.next = now + rand(240, 480) * (1 + late * 2.5);
+      }
+      if (elapsed >= show.duration) {
+        const k = Math.min(1, (elapsed - show.duration) / show.fade);
+        showAlpha = Math.pow(1 - k, 2);
+        if (k >= 1) {
+          show = null;
+          rockets = rockets.filter((r) => !r.fromShow);
+          sparks = sparks.filter((s) => !s.fromShow);
+          flashes = flashes.filter((f) => !f.fromShow);
+        }
+      }
     }
-    // global fade after the show (visual + audio together)
-    if (elapsed >= opts.duration) {
-      const k = Math.min(1, (elapsed - opts.duration) / opts.fade);
-      alpha = Math.pow(1 - k, 2);   // eases smoothly down to zero
-      if (k >= 1) { teardown(); return; }
-    }
+    const A = (o) => (o.fromShow ? showAlpha : 1);
+
+    if (!show && !rockets.length && !sparks.length && !flashes.length) { teardown(); return; }
 
     ctx.clearRect(0, 0, w, h);
     ctx.globalCompositeOperation = 'lighter';
 
-    // rockets with sparkle trails
     for (let i = rockets.length - 1; i >= 0; i--) {
       const r = rockets[i];
       r.t += dt / r.dur;
       const e = 1 - Math.pow(1 - Math.min(1, r.t), 2.2);
       const x = r.sx + (r.tx - r.sx) * e, y = (h + 10) + (r.ty - h - 10) * e;
       r.trail.push([x, y]); if (r.trail.length > 10) r.trail.shift();
+      const ra = A(r);
       for (let j = 0; j < r.trail.length; j++) {
-        const [tx, ty] = r.trail[j], a = (j / r.trail.length) * .8 * alpha;
-        ctx.fillStyle = `rgba(255,220,150,${a})`;
-        ctx.beginPath(); ctx.arc(tx + rand(-.6, .6), ty, 1.6, 0, TAU); ctx.fill();
+        const [px, py] = r.trail[j];
+        ctx.fillStyle = r.heart ? `rgba(255,170,190,${(j / r.trail.length) * .85 * ra})` : `rgba(255,220,150,${(j / r.trail.length) * .8 * ra})`;
+        ctx.beginPath(); ctx.arc(px + rand(-.6, .6), py, 1.7, 0, TAU); ctx.fill();
       }
-      if (r.t >= 1) { rockets.splice(i, 1); if (alpha > .05) explode(r.tx, r.ty); }
+      if (r.t >= 1) { rockets.splice(i, 1); if (ra > .05) explode(r); }
     }
 
-    // explosion flashes
     for (let i = flashes.length - 1; i >= 0; i--) {
       const f = flashes[i]; f.life -= dt * 3.2;
       if (f.life <= 0) { flashes.splice(i, 1); continue; }
       const g = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r);
-      g.addColorStop(0, `rgba(255,240,200,${.35 * f.life * alpha})`);
+      g.addColorStop(0, `rgba(255,240,200,${.35 * f.life * A(f)})`);
       g.addColorStop(1, 'rgba(255,240,200,0)');
       ctx.fillStyle = g; ctx.fillRect(f.x - f.r, f.y - f.r, f.r * 2, f.r * 2);
     }
 
-    // sparks: streaks from previous to current position
     ctx.lineCap = 'round';
     for (let i = sparks.length - 1; i >= 0; i--) {
       const s = sparks[i];
       s.px = s.x; s.py = s.y;
-      s.vx *= .975; s.vy = s.vy * .975 + 70 * dt;
+      s.vx *= s.drag; s.vy = s.vy * s.drag + s.grav * dt;
       s.x += s.vx * dt; s.y += s.vy * dt;
       s.life -= s.decay * dt;
       if (s.life <= 0) { sparks.splice(i, 1); continue; }
-      let a = Math.min(1, s.life * 1.4) * alpha;
+      let a = Math.min(1, s.life * 1.4) * A(s);
       if (s.glitter && s.life < .6) a *= Math.random() < .5 ? .2 : 1;
       ctx.strokeStyle = s.color; ctx.globalAlpha = a;
       ctx.lineWidth = s.size;
@@ -218,29 +274,38 @@
     raf = requestAnimationFrame(frame);
   }
 
-  function show(o = {}) {
-    opts = { duration: 5000, fade: 2600, focus: null, ...o };
-    if (running) teardown();
-    setup();
-    running = true; alpha = 1; launched = 0; frame.last = 0;
-    startT = performance.now();
-    // opening volley framing the date
-    const f = opts.focus;
+  /* ───────── Public API ───────── */
+  function startShow(o = {}) {
+    ensureCanvas();
+    const now = performance.now();
+    show = { duration: 5000, fade: 2600, ...o, start: now, next: now + 700 };
+    const f = o.focus;
     const cx = f ? f.left + f.width / 2 : w / 2;
     const top = f ? Math.max(h * .12, f.top - 60) : h * .3;
-    launch(cx - w * .28, top); launch(cx + w * .28, top + 20); launch(cx, Math.max(h * .1, top - 70));
-    nextLaunch = startT + 700;
-    // sound: fade in instantly, then fade out with the visuals
-    if (ac && master) {
+    launch({ x: cx - w * .28, y: top, fromShow: true });
+    launch({ x: cx + w * .28, y: top + 20, fromShow: true });
+    launch({ x: cx, y: Math.max(h * .1, top - 70), fromShow: true, heart: true });
+    if (ac && showBus) {
       const t = ac.currentTime;
-      master.gain.cancelScheduledValues(t);
-      master.gain.setValueAtTime(.9, t);
-      master.gain.setValueAtTime(.9, t + opts.duration / 1000);
-      master.gain.linearRampToValueAtTime(0, t + (opts.duration + opts.fade) / 1000 + .4);
+      showBus.gain.cancelScheduledValues(t);
+      showBus.gain.setValueAtTime(1, t);
+      showBus.gain.setValueAtTime(1, t + show.duration / 1000);
+      showBus.gain.linearRampToValueAtTime(0, t + (show.duration + show.fade) / 1000 + .4);
     }
-    raf = requestAnimationFrame(frame);
+    start();
+  }
+
+  let lastTap = 0;
+  function tap(x, y) {
+    const now = performance.now();
+    if (now - lastTap < 220) return;              // ignore accidental double taps
+    lastTap = now;
+    ensureCanvas();
+    if (rockets.filter((r) => !r.fromShow).length >= 6) return;
+    launch({ x, y: Math.max(h * .1, Math.min(y, h * .85)), heart: true });
+    start();
   }
 
   document.addEventListener('visibilitychange', () => { if (document.hidden && running) teardown(); });
-  window.Fireworks = { prime, show, get running() { return running; } };
+  window.Fireworks = { prime, show: startShow, tap, get running() { return running; } };
 })();

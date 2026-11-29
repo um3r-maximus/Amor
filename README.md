@@ -59,6 +59,12 @@ The WhatsApp preview image is `assets/img/og.jpg`. It contains no placeholder de
 need regenerating. To restyle it, edit `tools/og.html`, serve the repo
 (`python3 -m http.server 8765`) and run `node tools/make-og.js` (needs Playwright).
 
+## After editing
+
+GitHub Pages lets browsers cache scripts for about 10 minutes. After changing any file in `assets/css` or
+`assets/js`, bump the `?v=` number on the `<link>`/`<script>` tags in `index.html` (e.g. `?v=9` → `?v=10`), so guests
+always get the matching files.
+
 ## Preview locally
 
 ```bash

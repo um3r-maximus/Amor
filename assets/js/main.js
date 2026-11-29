@@ -378,6 +378,17 @@
     if ('ResizeObserver' in window) new ResizeObserver(() => { if (!revealed && !box.classList.contains('is-scratching')) paintFoil(); }).observe(box);
   })();
 
+  /* ───────── Tap anywhere → a heart firework ───────── */
+  // Once the invitation is open, a tap on empty space launches one rocket that bursts into hearts
+  // where the guest tapped. Taps on buttons, links, the map, the scratch card or the controls are left alone.
+  document.addEventListener('click', (e) => {
+    if (!html.classList.contains('is-open') || !window.Fireworks) return;
+    if (!motion || html.classList.contains('motion-paused')) return;
+    if (e.target.closest('a, button, input, textarea, select, label, iframe, .scratch, .map, .controls')) return;
+    Fireworks.prime();
+    Fireworks.tap(e.clientX, e.clientY);
+  });
+
   /* ───────── Countdown ───────── */
   const cells = Object.fromEntries($$('.countdown__num').map((n) => [n.dataset.unit, n]));
   function tickCountdown() {
