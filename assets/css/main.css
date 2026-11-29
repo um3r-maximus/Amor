@@ -618,6 +618,13 @@ html:not(.js) .prelude { display: none; }
 .scratch.is-revealed .scratch__foil { opacity: 0; pointer-events: none; }
 .scratch.is-revealed .scratch__hint, .scratch.is-revealed::after { display: none; }
 
+/* Fireworks overlay (created only while the show runs) */
+.fireworks {
+  position: fixed; inset: 0; z-index: 65;
+  inline-size: 100%; block-size: 100%;
+  pointer-events: none;
+}
+
 /* Venue map under the Barat card */
 .venue-map {
   inline-size: min(100%, 520px);

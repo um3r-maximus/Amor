@@ -346,6 +346,10 @@
       hint.setAttribute('tabindex', '-1');
       const r = box.getBoundingClientRect();
       FX.burst(r.left + r.width / 2, r.top + r.height / 2, 80, 16);
+      // Celebration: 5 s of fireworks over the card (with sound), then a slow fade
+      if (motion && !html.classList.contains('motion-paused') && window.Fireworks) {
+        Fireworks.show({ duration: 5000, fade: 2800, focus: r });
+      }
       if (motion) {
         gsap.fromTo('.date__day', { scale: .6, opacity: 0 }, { scale: 1, opacity: 1, duration: 1, ease: 'back.out(2.4)', delay: .15 });
         gsap.fromTo('.date__weekday, .date__month', { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: .8, stagger: .1, delay: .3 });
@@ -355,6 +359,7 @@
 
     cv.addEventListener('pointerdown', (e) => {
       if (revealed) return;
+      if (window.Fireworks) Fireworks.prime();   // unlock audio inside the gesture
       drawing = true; last = null; cv.setPointerCapture(e.pointerId);
       box.classList.add('is-scratching');
       scratchTo(pos(e));
@@ -367,7 +372,7 @@
     };
     cv.addEventListener('pointerup', end);
     cv.addEventListener('pointercancel', end);
-    hint.addEventListener('click', reveal);
+    hint.addEventListener('click', () => { if (window.Fireworks) Fireworks.prime(); reveal(); });
 
     paintFoil();
     if ('ResizeObserver' in window) new ResizeObserver(() => { if (!revealed && !box.classList.contains('is-scratching')) paintFoil(); }).observe(box);
