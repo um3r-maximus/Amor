@@ -49,7 +49,7 @@
   });
   $('.date').setAttribute('aria-label', `${values.weekday}, ${fmt({ day: 'numeric', month: 'long', year: 'numeric' })}`);
   $('#names').setAttribute('aria-label', `${cfg.bride} with ${groomClean}`);
-  document.title = `${cfg.bride}'s Barat — An Invitation`;
+  document.title = `${cfg.bride} & ${groomClean} · Barat Invitation`;
 
   // Contact numbers: tap to call (local 03xx… → +923xx…)
   const contactList = $('#contactList');

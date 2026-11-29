@@ -3,49 +3,87 @@
 <head>
 <meta charset="utf-8">
 <title>OG card</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri&family=Cinzel+Decorative:wght@400;700&family=Cinzel:wght@500&family=Cormorant+Garamond:ital@1&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri&family=Cinzel+Decorative:wght@400;700&family=Cinzel:wght@500;600&family=Cormorant+Garamond:ital,wght@1,500&family=Pinyon+Script&display=swap">
 <link rel="stylesheet" href="../assets/css/main.css">
 <style>
-  html, body { width: 1200px; height: 630px; overflow: hidden; }
-  body { background: #0a0510; }
-  .og { position: relative; width: 1200px; height: 630px; display: grid; grid-template-columns: 470px 1fr; align-items: center; overflow: hidden; }
-  .og .gate__wall { inset: 0; }
-  .og .portal { --w: 222px; justify-self: center; margin: 70px 0 0; }
-  .og__rays { position: absolute; left: 235px; top: 330px; width: 1400px; height: 1400px; margin: -700px 0 0 -700px;
-    background: repeating-conic-gradient(from 0deg, rgba(255,228,160,0) 0 7deg, rgba(255,228,160,.12) 9deg, rgba(255,228,160,0) 12deg 19deg);
-    -webkit-mask: radial-gradient(circle, #000 0, transparent 40%); mask: radial-gradient(circle, #000 0, transparent 40%); }
-  .og__text { position: relative; text-align: center; padding-right: 60px; display: grid; gap: 10px; justify-items: center; }
-  .og__bis { font-family: Amiri, serif; font-size: 34px; color: #f3dc9a; margin: 0; line-height: 1.6; }
-  .og__eyebrow { font-family: Cinzel, serif; letter-spacing: .4em; font-size: 16px; color: #c9a24a; text-transform: uppercase; margin: 0; }
-  .og__name { font-family: "Cinzel Decorative", serif; font-size: 104px; line-height: 1.05; margin: 0;
-    background: var(--gold-grad); background-size: 160% 100%; background-position: 30% 0; -webkit-background-clip: text; background-clip: text; color: transparent; }
-  .og__event { font-family: "Cinzel Decorative", serif; font-size: 46px; color: #f6ecd6; margin: 0; letter-spacing: .06em; }
-  .og__hosts { font-family: "Cormorant Garamond", serif; font-style: italic; font-size: 30px; color: #d9ccb0; margin: 6px 0 0; }
-  .og__rule { width: 300px; height: 18px; }
+  html, body { width: 1200px; height: 630px; overflow: hidden; margin: 0; }
+  body { background: #05061a; }
+  .og { position: relative; width: 1200px; height: 630px; overflow: hidden;
+    background:
+      radial-gradient(55% 75% at 22% 55%, rgba(107, 22, 38, .75), transparent 70%),
+      radial-gradient(60% 80% at 75% 40%, rgba(21, 28, 69, .9), transparent 75%),
+      linear-gradient(180deg, #05061a, #0d1330 55%, #1d0b1b); }
+  .stars { position: absolute; inset: 0;
+    background:
+      radial-gradient(circle, rgba(255,255,255,.85) 0 1px, transparent 1.4px) 0 0 / 61px 53px,
+      radial-gradient(circle, rgba(243,220,154,.7) 0 1.2px, transparent 1.6px) 23px 31px / 113px 97px; opacity: .55; }
+  .moon { position: absolute; top: 46px; right: 70px; width: 52px; height: 52px; border-radius: 50%;
+    box-shadow: 12px 7px 0 0 #f3dc9a; filter: drop-shadow(0 0 14px rgba(243,220,154,.6)); rotate: -18deg; }
+  .frame { position: absolute; inset: 18px; border: 2px solid #c9a24a; border-radius: 6px; }
+  .frame::after { content: ""; position: absolute; inset: 8px; border: 1px solid rgba(201,162,74,.5); border-radius: 3px; }
+
+  /* doors */
+  .rays { position: absolute; left: 255px; top: 340px; width: 1200px; height: 1200px; margin: -600px 0 0 -600px;
+    background: repeating-conic-gradient(from 0deg, rgba(255,228,160,0) 0 7deg, rgba(255,228,160,.13) 9deg, rgba(255,228,160,0) 12deg 19deg);
+    -webkit-mask: radial-gradient(circle, #000 0, transparent 42%); mask: radial-gradient(circle, #000 0, transparent 42%); }
+  .og .portal { --w: 214px; position: absolute; left: 148px; top: 120px; margin: 0; }
+  .og .portal__beyond { opacity: .55; }
+  .og .portal__seam { opacity: .75; transform: scaleY(1); }
+  .og .seal-glow { opacity: 1; scale: 1.25; }
+
+  /* text */
+  .txt { position: absolute; left: 470px; right: 50px; top: 0; bottom: 0;
+    display: grid; align-content: center; justify-items: center; gap: 6px; text-align: center; }
+  .bis { font-family: Amiri, serif; font-size: 28px; color: #f3dc9a; margin: 0 0 2px; line-height: 1.5; }
+  .eyebrow2 { font-family: Cinzel, serif; font-weight: 500; font-size: 15px; letter-spacing: .32em; color: #c9a24a; text-transform: uppercase; margin: 0 0 6px; }
+  .name { font-family: "Cinzel Decorative", serif; font-size: 86px; line-height: 1; margin: 0; letter-spacing: .04em;
+    background: linear-gradient(100deg, #8a6a2b 0%, #c9a24a 22%, #f3dc9a 45%, #c9a24a 62%, #8a6a2b 100%); background-size: 160% 100%; background-position: 30% 0;
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 3px 16px rgba(201,162,74,.3)); }
+  .with { font-family: "Pinyon Script", cursive; font-size: 44px; color: #f6ecd6; margin: -4px 0 -6px; line-height: 1.2; }
+  .rule { width: 330px; height: 16px; margin: 10px 0 4px;
+    background:
+      radial-gradient(circle, #f3dc9a 0 3px, transparent 3.5px) center / 16px 16px no-repeat,
+      linear-gradient(90deg, transparent, #c9a24a 30%, transparent 46%, transparent 54%, #c9a24a 70%, transparent) center / 100% 1px no-repeat; }
+  .og-date { font-family: Cinzel, serif; font-weight: 600; font-size: 23px; letter-spacing: .2em; color: #f6ecd6; margin: 0; }
+  .venue { font-family: "Cormorant Garamond", serif; font-style: italic; font-weight: 500; font-size: 27px; color: #d9ccb0; margin: 0; }
 </style>
 </head>
 <body>
   <div class="og">
-    <div class="gate__wall"></div>
-    <div class="og__rays"></div>
+    <div class="stars"></div>
+    <div class="moon"></div>
+    <div class="rays"></div>
     <div class="portal">
       <div class="portal__opening">
+        <div class="portal__beyond"></div>
         <div class="door door--l"></div><div class="door door--r"></div>
+        <i class="portal__seam"></i>
       </div>
       <div class="portal__frame"></div>
+      <span class="seal-glow"></span>
     </div>
-    <div class="og__text">
-      <p class="og__bis" lang="ar" dir="rtl">بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ</p>
-      <p class="og__eyebrow">You are cordially invited to</p>
-      <p class="og__event">The Barat of</p>
-      <p class="og__name">Ramsha</p>
-      <div class="flourish og__rule"></div>
-      <p class="og__hosts">Mr. &amp; Mrs. Rafiq and family</p>
+    <div class="txt">
+      <p class="bis" lang="ar" dir="rtl">بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ</p>
+      <p class="eyebrow2">You are invited to the Barat of</p>
+      <p class="name">RAMSHA</p>
+      <p class="with">with</p>
+      <p class="name">UMER</p>
+      <div class="rule"></div>
+      <p class="og-date">FRIDAY · 1 JANUARY 2027</p>
+      <p class="venue">Signature Marquee · Islamabad</p>
     </div>
+    <div class="frame"></div>
   </div>
   <div class="skyline" hidden></div><div class="lanterns" hidden></div>
   <script src="../assets/js/invite.config.js"></script>
   <script src="../assets/js/gate.js"></script>
-  <script>Gate.build(Object.assign({}, window.INVITE, { groom: '&' })); document.fonts.ready.then(() => document.body.dataset.ready = '1');</script>
+  <script>
+    Gate.build(window.INVITE);
+    // light up the seal letters, as in the invitation's opening
+    document.querySelectorAll('.seal-half text:last-of-type').forEach((t) => t.setAttribute('fill', '#fff8e1'));
+    document.querySelectorAll('.seal-half text:first-of-type').forEach((t) => { t.setAttribute('opacity', '1'); t.setAttribute('fill', '#ffffff'); });
+    document.fonts.ready.then(() => document.body.dataset.ready = '1');
+  </script>
 </body>
 </html>
