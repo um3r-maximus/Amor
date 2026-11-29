@@ -47,14 +47,14 @@
     if (ac.createStereoPanner) { const p = ac.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, pan)); p.connect(bus); return p; }
     return bus;
   }
-  function whistle(bus, pan, dur) {
+  function whistle(bus, pan, dur, vol = .035) {
     if (!ac) return;
     const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
     o.type = 'sine';
     o.frequency.setValueAtTime(rand(520, 700), t);
     o.frequency.exponentialRampToValueAtTime(rand(1300, 1900), t + dur);
     g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime(.035, t + .05);
+    g.gain.linearRampToValueAtTime(vol, t + .05);
     g.gain.linearRampToValueAtTime(0, t + dur);
     o.connect(g); g.connect(out(bus, pan));
     o.start(t); o.stop(t + dur + .05);
@@ -74,7 +74,7 @@
     o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(38, t + .35);
     og.gain.setValueAtTime(.5 * size, t); og.gain.exponentialRampToValueAtTime(.001, t + .45);
     o.connect(og); og.connect(out(bus, pan)); o.start(t); o.stop(t + .5);
-    for (let i = 0; i < 12; i++) {
+    for (let i = 0; i < Math.round(12 * size); i++) {
       const s = t + .25 + Math.random() * .9;
       const c = ac.createBufferSource(); c.buffer = noise;
       const hp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = rand(2500, 5000);
@@ -134,13 +134,56 @@
   }
 
   /* ───────── Rockets & bursts ───────── */
-  function launch({ x, y, heart = false, fromShow = false } = {}) {
+  function launch({ x, y, heart = false, fromShow = false, style = null, dur = null } = {}) {
     const tx = x ?? rand(w * .1, w * .9);
     const ty = y ?? rand(h * .12, h * .42);
-    const dur = heart ? rand(.6, .8) : rand(.75, 1.05);
-    const sx = tx + rand(-30, 30);
-    rockets.push({ sx, tx, ty, t: 0, dur, trail: [], heart, fromShow });
-    whistle(fromShow ? showBus : tapBus, (tx / w) * 1.6 - .8, dur);
+    const d = dur ?? (heart ? rand(.6, .8) : rand(.75, 1.05));
+    const sx = tx + rand(-14, 14);
+    rockets.push({ sx, tx, ty, t: 0, dur: d, trail: [], heart, fromShow, style });
+    whistle(fromShow ? showBus : tapBus, (tx / w) * 1.6 - .8, d, fromShow ? .018 : .035);
+  }
+
+  // Composed, understated bursts for the date-reveal show
+  const SHOW_GOLD = ['#f3dc9a', '#ffe9b0', '#e8c877', '#fff6e0'];
+  function softBurst(r) {
+    const { tx: x, ty: y } = r;
+    const pan = (x / w) * 1.6 - .8;
+    if (r.style === 'willow') {
+      // golden willow: slow, drooping, long-lived glitter
+      const n = Math.round(70 * BUDGET), power = rand(105, 135);
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * TAU + rand(-.04, .04), sp = power * rand(.55, 1);
+        addSpark(x, y, Math.cos(a) * sp, Math.sin(a) * sp, pick(SHOW_GOLD), {
+          decay: rand(.2, .28), size: rand(1, 1.6), glitter: Math.random() < .55, drag: .982, grav: 30, fromShow: true, soft: true,
+        });
+      }
+      flashes.push({ x, y, r: 70, life: 1, k: .12, fromShow: true });
+      boom(showBus, pan, .38);
+    } else if (r.style === 'ring') {
+      // small, crisp ivory ring
+      const n = Math.round(46 * BUDGET), power = rand(85, 100);
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * TAU;
+        addSpark(x, y, Math.cos(a) * power, Math.sin(a) * power, pick(['#fff6e0', '#f3dc9a']), {
+          decay: rand(.42, .5), size: 1.2, glitter: false, drag: .97, grav: 22, fromShow: true, soft: true,
+        });
+      }
+      flashes.push({ x, y, r: 50, life: 1, k: .1, fromShow: true });
+      boom(showBus, pan, .28);
+    } else {
+      // delicate rose-gold heart
+      const n = Math.round(64 * BUDGET), scale = 6.2;
+      for (let i = 0; i < n; i++) {
+        const t = (i / n) * TAU;
+        const hx = 16 * Math.pow(Math.sin(t), 3);
+        const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+        addSpark(x, y, hx * scale, hy * scale, pick(['#ffb3c1', '#ffd6e0', '#f3dc9a']), {
+          decay: rand(.34, .42), size: rand(1.3, 1.9), glitter: Math.random() < .3, drag: .955, grav: 16, fromShow: true, soft: true,
+        });
+      }
+      flashes.push({ x, y, r: 60, life: 1, k: .12, fromShow: true });
+      boom(showBus, pan, .32);
+    }
   }
 
   function addSpark(x, y, vx, vy, color, o) {
@@ -148,6 +191,7 @@
   }
 
   function explode(r) {
+    if (r.style) return softBurst(r);
     const { tx: x, ty: y, heart, fromShow } = r;
     const bus = fromShow ? showBus : tapBus;
     if (heart) {
@@ -202,14 +246,7 @@
     let showAlpha = 1;
     if (show) {
       const elapsed = now - show.start;
-      const taper = show.duration + show.fade * .55;
-      if (elapsed < taper && now >= show.next) {
-        const late = Math.max(0, (elapsed - show.duration) / (taper - show.duration));
-        const heart = Math.random() < .18;
-        if (Math.random() < .4 * (1 - late)) { launch({ fromShow: true }); launch({ fromShow: true }); }
-        else launch({ fromShow: true, heart });
-        show.next = now + rand(240, 480) * (1 + late * 2.5);
-      }
+      while (show.queue.length && elapsed >= show.queue[0].at) launch({ ...show.queue.shift().o, fromShow: true });
       if (elapsed >= show.duration) {
         const k = Math.min(1, (elapsed - show.duration) / show.fade);
         showAlpha = Math.pow(1 - k, 2);
@@ -238,7 +275,7 @@
       for (let j = 0; j < r.trail.length; j++) {
         const [px, py] = r.trail[j];
         ctx.fillStyle = r.heart ? `rgba(255,170,190,${(j / r.trail.length) * .85 * ra})` : `rgba(255,220,150,${(j / r.trail.length) * .8 * ra})`;
-        ctx.beginPath(); ctx.arc(px + rand(-.6, .6), py, 1.7, 0, TAU); ctx.fill();
+        ctx.beginPath(); ctx.arc(px + rand(-.4, .4), py, r.fromShow ? 1.1 : 1.7, 0, TAU); ctx.fill();
       }
       if (r.t >= 1) { rockets.splice(i, 1); if (ra > .05) explode(r); }
     }
@@ -247,7 +284,7 @@
       const f = flashes[i]; f.life -= dt * 3.2;
       if (f.life <= 0) { flashes.splice(i, 1); continue; }
       const g = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r);
-      g.addColorStop(0, `rgba(255,240,200,${.35 * f.life * A(f)})`);
+      g.addColorStop(0, `rgba(255,240,200,${(f.k ?? .35) * f.life * A(f)})`);
       g.addColorStop(1, 'rgba(255,240,200,0)');
       ctx.fillStyle = g; ctx.fillRect(f.x - f.r, f.y - f.r, f.r * 2, f.r * 2);
     }
@@ -266,7 +303,7 @@
       ctx.lineWidth = s.size;
       ctx.beginPath(); ctx.moveTo(s.px, s.py); ctx.lineTo(s.x, s.y); ctx.stroke();
       const gs = s.size * 7;
-      ctx.globalAlpha = a * .45;
+      ctx.globalAlpha = a * (s.soft ? .28 : .45);
       ctx.drawImage(glow(s.color), s.x - gs / 2, s.y - gs / 2, gs, gs);
     }
     ctx.globalAlpha = 1;
@@ -278,18 +315,27 @@
   function startShow(o = {}) {
     ensureCanvas();
     const now = performance.now();
-    show = { duration: 5000, fade: 2600, ...o, start: now, next: now + 700 };
     const f = o.focus;
     const cx = f ? f.left + f.width / 2 : w / 2;
-    const top = f ? Math.max(h * .12, f.top - 60) : h * .3;
-    launch({ x: cx - w * .28, y: top, fromShow: true });
-    launch({ x: cx + w * .28, y: top + 20, fromShow: true });
-    launch({ x: cx, y: Math.max(h * .1, top - 70), fromShow: true, heart: true });
+    const top = f ? Math.max(h * .14, f.top - 70) : h * .3;
+    const hi = (dy) => Math.max(h * .08, top + dy);
+    // A composed sequence: centre willow, two small rings, a heart, then a gentle willow pair as the finale
+    show = {
+      duration: 5000, fade: 3000, ...o, start: now,
+      queue: [
+        { at: 0,    o: { x: cx,            y: hi(-40), style: 'willow', dur: .95 } },
+        { at: 900,  o: { x: cx - w * .3,   y: hi(20),  style: 'ring',   dur: 1.15 } },
+        { at: 1500, o: { x: cx + w * .3,   y: hi(0),   style: 'ring',   dur: 1.15 } },
+        { at: 2300, o: { x: cx,            y: hi(-10), style: 'heart',  dur: 1.2 } },
+        { at: 3400, o: { x: cx - w * .22,  y: hi(-60), style: 'willow', dur: 1.3 } },
+        { at: 3750, o: { x: cx + w * .22,  y: hi(-50), style: 'willow', dur: 1.3 } },
+      ],
+    };
     if (ac && showBus) {
       const t = ac.currentTime;
       showBus.gain.cancelScheduledValues(t);
-      showBus.gain.setValueAtTime(1, t);
-      showBus.gain.setValueAtTime(1, t + show.duration / 1000);
+      showBus.gain.setValueAtTime(.6, t);
+      showBus.gain.setValueAtTime(.6, t + show.duration / 1000);
       showBus.gain.linearRampToValueAtTime(0, t + (show.duration + show.fade) / 1000 + .4);
     }
     start();
