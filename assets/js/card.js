@@ -105,9 +105,8 @@
       ctx.beginPath(); ctx.arc(CX, ay - 76, 7, 0, Math.PI * 2); ctx.fill(); ctx.restore();
     }
 
-    // personalised line above the arch
-    text(ctx, 'AN INVITATION FOR', 118, '500 24px "Cinzel"', '#c9a24a', { spacing: 8 });
-    text(ctx, v.guest, 168, 'italic 400 42px "Cormorant Garamond"', '#f6ecd6');
+    // same header for every guest, so one card can be shared with everyone
+    text(ctx, 'YOU ARE INVITED', 150, '500 38px "Cinzel"', 'gold', { spacing: 12, glow: 'rgba(201,162,74,.3)' });
 
     // content inside the arch
     text(ctx, 'بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ', 520, '56px "Amiri"', 'gold', { dir: 'rtl' });

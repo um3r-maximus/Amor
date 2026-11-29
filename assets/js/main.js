@@ -86,14 +86,6 @@
     if (hasGsap) gsap.to(o, { v: targetVol, duration: 3, ease: 'power1.out', onUpdate: () => setVol(o.v) });
     else setVol(targetVol);
   }
-  function nowPlaying() {
-    if (!music.credit) return;
-    const t = $('#nowPlaying');
-    t.querySelector('span').textContent = music.credit;
-    t.hidden = false;
-    requestAnimationFrame(() => t.classList.add('is-shown'));
-    setTimeout(() => t.classList.remove('is-shown'), 5200);
-  }
 
   // Load the YouTube player early (once the doors are showing) so a tap can start it instantly,
   // which mobile browsers require: playback has to begin inside the tap itself.
@@ -105,7 +97,7 @@
         playerVars: { playsinline: 1, controls: 0, disablekb: 1, rel: 0, loop: 1, playlist: music.youtubeId, start: music.startAt || 0 },
         events: {
           onReady: () => { ytReady = true; if (wantPlay) playYouTube(); },
-          onStateChange: (e) => { if (e.data === 1 && !musicOn) { setMusicUi(true); nowPlaying(); } },
+          onStateChange: (e) => { if (e.data === 1 && !musicOn) setMusicUi(true); },
           onError: () => { musicBtn.hidden = true; },
         },
       });
@@ -134,7 +126,7 @@
     audio.loop = true; audio.preload = 'auto';
     audio.addEventListener('error', () => { musicBtn.hidden = true; });
     audio.play().then(() => {
-      setMusicUi(true); nowPlaying();
+      setMusicUi(true);
       fadeIn((v) => { audio.volume = v; });
     }).catch(() => { musicBtn.hidden = true; });
   }
