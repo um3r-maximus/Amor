@@ -5,7 +5,7 @@
    ───────────────────────────────────────────────────────────── */
 window.INVITE = {
   bride: "Ramsha",
-  groom: "[Groom]",               // groom's first name, e.g. "Ahmed"
+  groom: "Umer",
 
   // Hosts: the bride's family, who are sending this invitation
   hosts: "Mr. & Mrs. Rafiq",
@@ -13,18 +13,19 @@ window.INVITE = {
 
   barat: {
     // ISO date-time WITH the Pakistan offset (+05:00). Example: "2026-12-26T19:00:00+05:00"
-    start: "2026-12-26T19:00:00+05:00",
+    start: "2027-01-01T19:00:00+05:00",
     // Used only for the calendar entry (roughly when the event ends)
-    end: "2026-12-26T23:00:00+05:00",
+    end: "2027-01-01T22:00:00+05:00",
     timeZone: "Asia/Karachi",
-    timeNote: "onwards",          // shown after the time, e.g. "7:00 PM onwards"
+    timeNote: "",                 // shown after the time when showEndTime is false, e.g. "onwards"
+    showEndTime: true,            // shows "7:00 PM – 10:00 PM"
   },
 
   venue: {
-    name: "[Venue Name]",
-    city: "[City]",
+    name: "Signature Marquee",
+    city: "Koral Chowk, Islamabad",
     // Paste the Google Maps share link here. If it's left empty, "Directions" searches for the venue name + city.
-    mapsUrl: "",
+    mapsUrl: "https://www.google.com/maps/search/?api=1&query=Signature%20Marquee%20Koral%20Chowk%20Islamabad&query_place_id=ChIJBw1E_3_s3zgR1CHRcgqJxtQ",
   },
 
   rsvp: {

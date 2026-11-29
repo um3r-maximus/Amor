@@ -19,6 +19,7 @@
   const start = new Date(cfg.barat.start);
   const end = new Date(cfg.barat.end || start.getTime() + 4 * 3600e3);
   const fmt = (o) => new Intl.DateTimeFormat('en-GB', { timeZone: tz, ...o }).format(start);
+  const clock = (d) => new Intl.DateTimeFormat('en-US', { timeZone: tz, hour: 'numeric', minute: '2-digit' }).format(d);
 
   const groomClean = cfg.groom;
   const values = {
@@ -31,7 +32,9 @@
     weekday: fmt({ weekday: 'long' }),
     day: fmt({ day: '2-digit' }),
     monthYear: fmt({ month: 'long', year: 'numeric' }),
-    time: `${new Intl.DateTimeFormat('en-US', { timeZone: tz, hour: 'numeric', minute: '2-digit' }).format(start)} ${cfg.barat.timeNote || ''}`.trim(),
+    time: cfg.barat.showEndTime
+      ? `${clock(start)} – ${clock(end)}`
+      : `${clock(start)} ${cfg.barat.timeNote || ''}`.trim(),
     venueName: cfg.venue.name,
     venueCity: cfg.venue.city,
     replyBy: cfg.rsvp.replyBy ? `Kindly reply by ${cfg.rsvp.replyBy}` : '',
