@@ -31,10 +31,14 @@ Edit **`assets/js/invite.config.js`**. Every value in `[brackets]` is a placehol
 | `rsvp.whatsapp` | WhatsApp number that receives RSVPs, digits only, e.g. `923001234567` |
 | `rsvp.replyBy` | Optional, e.g. `"15 December"` |
 
-## 2 · Add the music
+## 2 · Music
 
-Put your track at **`assets/audio/barat.mp3`** (keep it under about 3 MB; 128 kbps is plenty).
-If the file is missing, the music button simply stays hidden.
+The soundtrack is **"Blue – Yung Kai (Wedding Entrance Ver.)"**, piano by James Wong. It streams through
+YouTube's official embedded player (`music.youtubeId` in the config). It starts when the guest taps the
+seal, fades in, and a small "now playing" credit appears. The ♪ button mutes and unmutes it.
+
+To use your own file instead, set `youtubeId: ""` and put the track at **`assets/audio/barat.mp3`**
+(under about 3 MB; 128 kbps is plenty). A local file starts faster and plays the most reliably on iPhones.
 
 ## 3 · Publish on GitHub Pages
 

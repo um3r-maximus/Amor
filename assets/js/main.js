@@ -67,27 +67,78 @@
   FX.init($('#fx'), { animate: !reduce });
 
   /* ───────── Music ───────── */
+  // Two sources: a YouTube video streamed through the official embed player (music.youtubeId),
+  // or a local MP3 (music.src). Either way, playback starts on the guest's tap on the seal.
   const musicBtn = $('#musicBtn');
-  let audio = null;
+  const music = cfg.music || {};
+  const targetVol = music.volume ?? .55;
+  let audio = null, yt = null, ytReady = false, wantPlay = false, musicOn = false;
+
+  function setMusicUi(on) {
+    musicOn = on;
+    musicBtn.hidden = false;
+    musicBtn.dataset.state = on ? 'on' : 'off';
+    musicBtn.setAttribute('aria-label', on ? 'Mute music' : 'Play music');
+  }
+  function fadeIn(setVol) {
+    const o = { v: 0 }; setVol(0);
+    if (hasGsap) gsap.to(o, { v: targetVol, duration: 3, ease: 'power1.out', onUpdate: () => setVol(o.v) });
+    else setVol(targetVol);
+  }
+  function nowPlaying() {
+    if (!music.credit) return;
+    const t = $('#nowPlaying');
+    t.querySelector('span').textContent = music.credit;
+    t.hidden = false;
+    requestAnimationFrame(() => t.classList.add('is-shown'));
+    setTimeout(() => t.classList.remove('is-shown'), 5200);
+  }
+
+  // Load the YouTube player early (once the doors are showing) so a tap can start it instantly,
+  // which mobile browsers require: playback has to begin inside the tap itself.
+  function preloadYouTube() {
+    if (!music.youtubeId || window.YT) return;
+    window.onYouTubeIframeAPIReady = () => {
+      yt = new YT.Player('ytPlayer', {
+        width: 200, height: 200, videoId: music.youtubeId,
+        playerVars: { playsinline: 1, controls: 0, disablekb: 1, rel: 0, loop: 1, playlist: music.youtubeId, start: music.startAt || 0 },
+        events: {
+          onReady: () => { ytReady = true; if (wantPlay) playYouTube(); },
+          onStateChange: (e) => { if (e.data === 1 && !musicOn) { setMusicUi(true); nowPlaying(); } },
+          onError: () => { musicBtn.hidden = true; },
+        },
+      });
+    };
+    const s = document.createElement('script');
+    s.src = 'https://www.youtube.com/iframe_api';
+    s.onerror = () => { musicBtn.hidden = true; };
+    document.head.appendChild(s);
+  }
+  function playYouTube() {
+    fadeIn((v) => yt.setVolume(Math.round(v * 100)));
+    yt.playVideo();
+  }
+
   function startMusic() {
-    if (!cfg.music || !cfg.music.src) return;
-    audio = new Audio(cfg.music.src);
+    if (music.youtubeId) {
+      wantPlay = true;
+      if (ytReady) playYouTube();
+      return;
+    }
+    if (!music.src) return;
+    audio = new Audio(music.src);
     audio.loop = true; audio.preload = 'auto';
-    const target = cfg.music.volume ?? .55;
-    audio.volume = 0;
     audio.addEventListener('error', () => { musicBtn.hidden = true; });
     audio.play().then(() => {
-      musicBtn.hidden = false; musicBtn.dataset.state = 'on';
-      musicBtn.setAttribute('aria-label', 'Mute music');
-      if (hasGsap) gsap.to(audio, { volume: target, duration: 3, ease: 'power1.out' }); else audio.volume = target;
+      setMusicUi(true); nowPlaying();
+      fadeIn((v) => { audio.volume = v; });
     }).catch(() => { musicBtn.hidden = true; });
   }
   musicBtn.addEventListener('click', () => {
-    if (!audio) return;
-    if (audio.paused) {
-      audio.play(); musicBtn.dataset.state = 'on'; musicBtn.setAttribute('aria-label', 'Mute music');
-    } else {
-      audio.pause(); musicBtn.dataset.state = 'off'; musicBtn.setAttribute('aria-label', 'Play music');
+    if (yt && ytReady) {
+      if (musicOn) { yt.pauseVideo(); setMusicUi(false); } else { yt.setVolume(Math.round(targetVol * 100)); yt.playVideo(); setMusicUi(true); }
+    } else if (audio) {
+      if (audio.paused) { audio.play(); setMusicUi(true); } else { audio.pause(); setMusicUi(false); }
     }
   });
 
@@ -201,7 +252,7 @@
 
   // Wait briefly for the fonts so the Bismillah and the seal letters render in the right faces
   Promise.race([document.fonts ? document.fonts.ready : Promise.resolve(), new Promise((r) => setTimeout(r, 1800))])
-    .then(runPrelude);
+    .then(() => { runPrelude(); preloadYouTube(); });
 
   /* ───────── Scroll reveals ───────── */
   function setupReveals() {

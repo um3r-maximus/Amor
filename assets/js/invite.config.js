@@ -36,8 +36,13 @@ window.INVITE = {
   },
 
   music: {
-    src: "assets/audio/barat.mp3", // drop your MP3 here with this exact name
-    volume: 0.55,
+    // Streams through YouTube's official embedded player.
+    // To use your own MP3 instead, set youtubeId: "" and put the file at the src path.
+    youtubeId: "rHawlolgIvs",       // "Blue – Yung Kai (Wedding Entrance Ver.)", piano by James Wong
+    startAt: 0,                     // seconds into the track to begin
+    credit: "Blue · Yung Kai — piano by James Wong",
+    src: "assets/audio/barat.mp3",
+    volume: 0.6,
   },
 
   // Default greeting on the doors. A link like  …/?to=Khala%20Nasreen  shows

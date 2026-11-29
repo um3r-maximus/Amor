@@ -118,6 +118,34 @@ html:not(.js) .letterbox, .is-open .letterbox { display: none; }
 #motionBtn[data-state="paused"] .ico-play { display: block; fill: var(--gold-hi); stroke: none; }
 #motionBtn[data-state="paused"] .ico-pause { display: none; }
 
+/* Soundtrack player: rendered, but behind everything and transparent (audio only) */
+.yt-host {
+  position: fixed; left: 0; bottom: 0; z-index: -1;
+  inline-size: 200px; block-size: 200px;
+  opacity: 0; pointer-events: none; overflow: hidden;
+}
+.now-playing {
+  position: fixed; z-index: 70;
+  left: 50%; bottom: max(18px, env(safe-area-inset-bottom));
+  translate: -50% 12px;
+  margin: 0;
+  display: flex; align-items: center; gap: 8px;
+  max-inline-size: calc(100vw - 32px);
+  padding: 8px 16px;
+  border: 1px solid rgba(201, 162, 74, .45);
+  border-radius: 999px;
+  background: rgba(7, 9, 26, .7);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  font-style: italic; font-size: .95rem; color: var(--ivory-dim);
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity .8s ease, translate .8s var(--ease-out);
+  pointer-events: none;
+}
+.now-playing.is-shown { opacity: 1; translate: -50% 0; }
+.now-playing svg { inline-size: 16px; block-size: 16px; flex: none; fill: none; stroke: var(--gold-hi); stroke-width: 1.6; }
+.now-playing span { overflow: hidden; text-overflow: ellipsis; }
+
 /* ═════════════ ACT I — GATE ═════════════ */
 .gate {
   position: fixed; inset: 0; z-index: 50;
