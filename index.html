@@ -220,6 +220,20 @@
           </a>
         </div>
       </article>
+
+      <div class="venue-map reveal">
+        <p class="eyebrow">Find your way</p>
+        <p class="venue-map__place"><span data-bind="venueName"></span> · <span data-bind="venueCity"></span></p>
+        <figure class="map">
+          <div class="map__inner">
+            <iframe id="mapFrame" title="" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+          </div>
+        </figure>
+        <a class="btn" id="mapOpenBtn" href="#" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>
+          Open in Google Maps
+        </a>
+      </div>
     </section>
 
 

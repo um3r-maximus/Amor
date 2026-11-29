@@ -424,7 +424,14 @@
   ].join('\r\n');
   $('#icsBtn').href = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(ics);
 
-  $('#mapBtn').href = cfg.venue.mapsUrl ||
+  // Embedded map (Google's key-free embed); pinned by coordinates when available
+  const v = cfg.venue;
+  const mapQ = v.lat && v.lng ? `${v.lat},${v.lng} (${v.name})` : where;
+  const frame = $('#mapFrame');
+  frame.src = `https://maps.google.com/maps?q=${encodeURIComponent(mapQ)}&z=16&output=embed`;
+  frame.title = `Map showing ${where}`;
+
+  $('#mapOpenBtn').href = $('#mapBtn').href = cfg.venue.mapsUrl ||
     'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(where);
 
   // Exposed for automated checks

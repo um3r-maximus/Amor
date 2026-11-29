@@ -24,6 +24,9 @@ window.INVITE = {
   venue: {
     name: "Signature Marquee",
     city: "Koral Chowk, Islamabad",
+    // Map pin for the embedded map under the Barat card
+    lat: 33.6034722,
+    lng: 73.1354145,
     // Paste the Google Maps share link here. If it's left empty, "Directions" searches for the venue name + city.
     mapsUrl: "https://www.google.com/maps/search/?api=1&query=Signature%20Marquee%20Koral%20Chowk%20Islamabad&query_place_id=ChIJBw1E_3_s3zgR1CHRcgqJxtQ",
   },
