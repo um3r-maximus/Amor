@@ -569,6 +569,55 @@ html:not(.js) .prelude { display: none; }
 .date__month { text-align: left; }
 .date__rule { inline-size: 1px; block-size: 56px; background: linear-gradient(180deg, transparent, var(--gold), transparent); }
 .date__day { font-family: var(--f-display); font-size: clamp(3.4rem, 2.6rem + 3.6vw, 4.6rem); line-height: 1; font-weight: 700; }
+/* Scratch-to-reveal date */
+.scratch {
+  position: relative;
+  inline-size: 100%;
+  border-radius: 6px;
+  isolation: isolate;
+  -webkit-user-select: none; user-select: none;
+  -webkit-touch-callout: none;
+}
+.scratch .date { padding: 16px 6px; }
+.scratch__foil {
+  position: absolute; inset: 0; z-index: 1;
+  inline-size: 100%; block-size: 100%;
+  border-radius: 6px;
+  touch-action: none;            /* finger rubs the foil instead of scrolling */
+  cursor: crosshair;
+  box-shadow: 0 10px 30px -12px rgba(0, 0, 0, .7), inset 0 0 0 1px rgba(255, 240, 200, .3);
+  transition: opacity .9s ease;
+}
+.scratch::after {                /* travelling sheen that invites a rub */
+  content: ""; position: absolute; inset: 0; z-index: 2;
+  border-radius: 6px; pointer-events: none;
+  background: linear-gradient(110deg, transparent 35%, rgba(255, 252, 235, .55) 50%, transparent 65%) no-repeat;
+  background-size: 250% 100%; background-position: 150% 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .scratch::after { animation: sheen 3.2s ease-in-out infinite; }
+}
+@keyframes sheen { 0%, 35% { background-position: 150% 0; } 100% { background-position: -60% 0; } }
+.motion-paused .scratch::after { animation-play-state: paused; }
+.scratch__hint {
+  position: absolute; inset: 0; z-index: 3;
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  border: 0; border-radius: 6px; background: none;
+  pointer-events: none;          /* touches fall through to the foil; keyboard can still press it */
+  font-family: var(--f-caps); font-weight: 600;
+  font-size: clamp(.72rem, .66rem + .3vw, .85rem);
+  letter-spacing: .22em; text-transform: uppercase;
+  color: #4a2f08;
+  white-space: nowrap;
+  text-shadow: 0 1px 0 rgba(255, 244, 210, .7);
+  transition: opacity .4s ease;
+}
+.scratch__icon { color: #7a5a1e; }
+.scratch.is-scratching::after, .scratch.is-scratching .scratch__hint { opacity: 0; }
+.scratch.is-scratching::after { animation: none; }
+.scratch.is-revealed .scratch__foil { opacity: 0; pointer-events: none; }
+.scratch.is-revealed .scratch__hint, .scratch.is-revealed::after { display: none; }
+
 .card__time {
   margin: 1.1em 0 0;
   font-family: var(--f-caps); font-size: clamp(.95rem, .9rem + .3vw, 1.1rem);

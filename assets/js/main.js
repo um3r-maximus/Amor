@@ -232,7 +232,6 @@
       .from('.names__with', { opacity: 0, scale: .5, duration: 1, ease: 'back.out(2.2)' }, '-=.55')
       .from('.name--groom .ch', { ...ch, clearProps: 'filter' }, '-=.55')
       .fromTo('.names .ch', { backgroundPosition: '0% 0' }, { backgroundPosition: '100% 0', duration: 1.6, ease: 'power2.inOut', stagger: .05 }, '-=.7')
-      .from('.hero__date', { opacity: 0, y: 10, duration: .9, ease: 'power2.out' }, '-=1.4')
       .from('.scroll-cue', { opacity: 0, y: 8, duration: .9 }, '-=.5');
   }
 
@@ -284,18 +283,95 @@
     gsap.fromTo(card, { clipPath: 'inset(50% 0% 50% 0%)', opacity: .4 },
       { clipPath: 'inset(0% 0% 0% 0%)', opacity: 1, duration: 1.6, ease: 'power3.inOut', clearProps: 'clipPath',
         scrollTrigger: { trigger: card, start: 'top 80%', once: true } });
-    const dayEl = $('.date__day');
-    const dayVal = parseInt(dayEl.textContent, 10);
-    if (dayVal) {
-      const o = { v: 1 };
-      gsap.to(o, { v: dayVal, duration: 1.6, ease: 'power2.out', delay: .5,
-        onUpdate: () => { dayEl.textContent = String(Math.round(o.v)).padStart(2, '0'); },
-        scrollTrigger: { trigger: card, start: 'top 80%', once: true } });
-      dayEl.textContent = '01';
-    }
 
     ScrollTrigger.create({ trigger: '#closing', start: 'top 55%', once: true, onEnter: () => FX.shower(30) });
   }
+
+  /* ───────── Scratch-to-reveal date ───────── */
+  // Gold foil drawn on a canvas over the date; guests rub it away with a finger or the mouse.
+  // Once about half is cleared, the rest dissolves with a sparkle burst. The hint button reveals it in one go
+  // (for keyboard and screen-reader users, or anyone who just wants to see it).
+  (function setupScratch() {
+    const box = $('#scratch'), cv = $('.scratch__foil', box), hint = $('#scratchHint');
+    const ctx = cv.getContext('2d', { willReadFrequently: true });
+    let w = 0, h = 0, dpr = 1, drawing = false, last = null, strokes = 0, revealed = false;
+
+    function paintFoil() {
+      const r = box.getBoundingClientRect();
+      dpr = Math.min(devicePixelRatio || 1, 2); w = r.width; h = r.height;
+      cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.globalCompositeOperation = 'source-over';
+      const g = ctx.createLinearGradient(0, 0, w, h);
+      g.addColorStop(0, '#8a6a2b'); g.addColorStop(.28, '#e9cd85'); g.addColorStop(.46, '#fff1c2');
+      g.addColorStop(.62, '#c9a24a'); g.addColorStop(1, '#7a5a1e');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+      // brushed-metal grain + glitter
+      for (let i = 0; i < w * h / 18; i++) {
+        ctx.fillStyle = Math.random() < .5 ? 'rgba(255,248,220,.18)' : 'rgba(90,60,10,.14)';
+        ctx.fillRect(Math.random() * w, Math.random() * h, Math.random() * 3 + .5, .7);
+      }
+      for (let i = 0; i < w * h / 380; i++) {
+        ctx.fillStyle = 'rgba(255,255,240,.9)';
+        ctx.beginPath(); ctx.arc(Math.random() * w, Math.random() * h, Math.random() * 1.1 + .3, 0, Math.PI * 2); ctx.fill();
+      }
+      // engraved inner border
+      ctx.strokeStyle = 'rgba(90,60,10,.45)'; ctx.lineWidth = 1;
+      ctx.strokeRect(6.5, 6.5, w - 13, h - 13);
+      ctx.strokeStyle = 'rgba(255,240,200,.5)';
+      ctx.strokeRect(7.5, 7.5, w - 15, h - 15);
+    }
+
+    function pos(e) { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+    function scratchTo(p) {
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.lineWidth = 38;
+      ctx.beginPath(); ctx.moveTo((last || p).x, (last || p).y); ctx.lineTo(p.x + .01, p.y); ctx.stroke();
+      last = p;
+      if (Math.random() < .35) {
+        const r = cv.getBoundingClientRect();
+        FX.burst(r.left + p.x, r.top + p.y, 4, 0);
+      }
+    }
+    function cleared() {
+      const d = ctx.getImageData(0, 0, cv.width, cv.height).data;
+      let clear = 0, n = 0;
+      for (let i = 3; i < d.length; i += 4 * 24) { n++; if (d[i] < 40) clear++; }
+      return clear / n;
+    }
+    function reveal() {
+      if (revealed) return;
+      revealed = true;
+      box.classList.add('is-revealed');
+      hint.setAttribute('tabindex', '-1');
+      const r = box.getBoundingClientRect();
+      FX.burst(r.left + r.width / 2, r.top + r.height / 2, 80, 16);
+      if (motion) {
+        gsap.fromTo('.date__day', { scale: .6, opacity: 0 }, { scale: 1, opacity: 1, duration: 1, ease: 'back.out(2.4)', delay: .15 });
+        gsap.fromTo('.date__weekday, .date__month', { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: .8, stagger: .1, delay: .3 });
+      }
+      setTimeout(() => cv.remove(), 1000);
+    }
+
+    cv.addEventListener('pointerdown', (e) => {
+      if (revealed) return;
+      drawing = true; last = null; cv.setPointerCapture(e.pointerId);
+      box.classList.add('is-scratching');
+      scratchTo(pos(e));
+    });
+    cv.addEventListener('pointermove', (e) => { if (drawing) scratchTo(pos(e)); });
+    const end = () => {
+      if (!drawing) return;
+      drawing = false; last = null; strokes++;
+      if (cleared() > .5 || strokes >= 12) reveal();
+    };
+    cv.addEventListener('pointerup', end);
+    cv.addEventListener('pointercancel', end);
+    hint.addEventListener('click', reveal);
+
+    paintFoil();
+    if ('ResizeObserver' in window) new ResizeObserver(() => { if (!revealed && !box.classList.contains('is-scratching')) paintFoil(); }).observe(box);
+  })();
 
   /* ───────── Countdown ───────── */
   const cells = Object.fromEntries($$('.countdown__num').map((n) => [n.dataset.unit, n]));

@@ -121,7 +121,6 @@
           <span class="names__with">with</span>
           <span class="name name--groom" data-bind="groom" data-split></span>
         </h1>
-        <p class="hero__date"><span data-bind="dateLong"></span></p>
         <a class="scroll-cue" href="#verse"><span>Scroll to celebrate</span><i aria-hidden="true"></i></a>
       </div>
     </section>
@@ -175,12 +174,20 @@
         <p class="card__urdu reveal" lang="ur" dir="rtl">بارات</p>
         <h2 class="card__title reveal" id="baratTitle">The Barat</h2>
 
-        <div class="date reveal" aria-label="">
-          <span class="date__weekday" data-bind="weekday"></span>
-          <span class="date__rule" aria-hidden="true"></span>
-          <span class="date__day" data-bind="day"></span>
-          <span class="date__rule" aria-hidden="true"></span>
-          <span class="date__month" data-bind="monthYear"></span>
+        <div class="scratch reveal" id="scratch">
+          <div class="date" aria-label="">
+            <span class="date__weekday" data-bind="weekday"></span>
+            <span class="date__rule" aria-hidden="true"></span>
+            <span class="date__day" data-bind="day"></span>
+            <span class="date__rule" aria-hidden="true"></span>
+            <span class="date__month" data-bind="monthYear"></span>
+          </div>
+          <canvas class="scratch__foil" aria-hidden="true"></canvas>
+          <button type="button" class="scratch__hint" id="scratchHint" aria-label="Reveal the date">
+            <span class="scratch__icon" aria-hidden="true">✦</span>
+            <span class="scratch__label">Scratch to reveal</span>
+            <span class="scratch__icon" aria-hidden="true">✦</span>
+          </button>
         </div>
 
         <p class="card__time reveal"><span data-bind="time"></span></p>
