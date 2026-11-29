@@ -1,5 +1,5 @@
 /* Orchestration: binds config → page, runs the cinematic intro, scroll reveals,
-   countdown, calendar, directions, WhatsApp RSVP and the music/motion controls. */
+   countdown, calendar, directions and the music/motion controls. */
 (function () {
   const cfg = window.INVITE;
   const $ = (s, r = document) => r.querySelector(s);
@@ -37,7 +37,6 @@
       : `${clock(start)} ${cfg.barat.timeNote || ''}`.trim(),
     venueName: cfg.venue.name,
     venueCity: cfg.venue.city,
-    replyBy: cfg.rsvp.replyBy ? `Kindly reply by ${cfg.rsvp.replyBy}` : '',
   };
   $$('[data-bind]').forEach((el) => {
     const v = values[el.dataset.bind];
@@ -351,48 +350,6 @@
 
   $('#mapBtn').href = cfg.venue.mapsUrl ||
     'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(where);
-
-  /* ───────── RSVP via WhatsApp ───────── */
-  const form = $('#rsvpForm');
-  const nameInput = $('#rsvpName');
-  const countEl = $('#guestCount');
-  let guests = 2;
-  if (to) nameInput.value = to.replace(/\s*&?\s*family$/i, '');
-
-  $$('.stepper__btn').forEach((b) => b.addEventListener('click', () => {
-    guests = Math.min(15, Math.max(1, guests + Number(b.dataset.step)));
-    countEl.textContent = guests;
-  }));
-  $$('input[name="attending"]').forEach((r) => r.addEventListener('change', () => {
-    $('#guestField').hidden = form.attending.value !== 'yes';
-  }));
-
-  form.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const name = nameInput.value.trim();
-    const err = $('#nameError');
-    if (!name) {
-      nameInput.setAttribute('aria-invalid', 'true'); nameInput.setAttribute('aria-describedby', 'nameError');
-      err.hidden = false; nameInput.focus(); return;
-    }
-    nameInput.removeAttribute('aria-invalid'); err.hidden = true;
-    const yes = form.attending.value === 'yes';
-    const msg = form.message.value.trim();
-    const text = [
-      'Assalam-o-Alaikum!',
-      `RSVP for ${cfg.bride}'s Barat (${values.dateLong})`,
-      '',
-      `Name: ${name}`,
-      yes ? `Attending: Yes, InshaAllah (${guests} ${guests === 1 ? 'guest' : 'guests'})` : 'Attending: Regretfully unable to attend',
-      msg ? `Message: ${msg}` : '',
-    ].filter((l, i, a) => l !== '' || (i > 0 && a[i - 1] !== '')).join('\n').trim();
-    const url = `https://wa.me/${String(cfg.rsvp.whatsapp).replace(/\D/g, '')}?text=${encodeURIComponent(text)}`;
-
-    const r = form.querySelector('[type="submit"]').getBoundingClientRect();
-    FX.burst(r.left + r.width / 2, r.top, 40, 14);
-    const w = window.open(url, '_blank');
-    if (w) w.opener = null; else location.href = url;
-  });
 
   // Exposed for automated checks
   window.__invite = { values, ics };

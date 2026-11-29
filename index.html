@@ -215,45 +215,6 @@
       </article>
     </section>
 
-    <!-- ═══════════ RSVP ═══════════ -->
-    <section id="rsvp" class="rsvp section" aria-labelledby="rsvpTitle">
-      <p class="eyebrow reveal">Kindly respond</p>
-      <h2 class="title reveal" id="rsvpTitle">RSVP</h2>
-      <p class="rsvp__by reveal" data-bind="replyBy" hidden></p>
-
-      <form class="rsvp__form reveal" id="rsvpForm" novalidate>
-        <label class="field">
-          <span class="field__label">Your name</span>
-          <input type="text" name="name" id="rsvpName" autocomplete="name" required placeholder="e.g. Ayesha Khan">
-          <span class="field__error" id="nameError" hidden>Please enter your name</span>
-        </label>
-
-        <fieldset class="choice">
-          <legend class="field__label">Will you join us?</legend>
-          <label class="choice__opt"><input type="radio" name="attending" value="yes" checked><span>Joyfully attending</span></label>
-          <label class="choice__opt"><input type="radio" name="attending" value="no"><span>Regretfully unable</span></label>
-        </fieldset>
-
-        <div class="field" id="guestField">
-          <span class="field__label" id="guestLabel">Number of guests</span>
-          <div class="stepper" role="group" aria-labelledby="guestLabel">
-            <button type="button" class="stepper__btn" data-step="-1" aria-label="Fewer guests">−</button>
-            <output class="stepper__val" id="guestCount" aria-live="polite">2</output>
-            <button type="button" class="stepper__btn" data-step="1" aria-label="More guests">+</button>
-          </div>
-        </div>
-
-        <label class="field">
-          <span class="field__label">A message for the family <em>(optional)</em></span>
-          <textarea name="message" rows="2" placeholder="Duas and wishes…"></textarea>
-        </label>
-
-        <button type="submit" class="btn btn--solid btn--wide">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/></svg>
-          Send RSVP on WhatsApp
-        </button>
-      </form>
-    </section>
 
     <!-- ═══════════ CLOSING ═══════════ -->
     <footer class="closing section" id="closing">

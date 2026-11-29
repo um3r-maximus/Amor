@@ -28,13 +28,6 @@ window.INVITE = {
     mapsUrl: "https://www.google.com/maps/search/?api=1&query=Signature%20Marquee%20Koral%20Chowk%20Islamabad&query_place_id=ChIJBw1E_3_s3zgR1CHRcgqJxtQ",
   },
 
-  rsvp: {
-    // WhatsApp number in international format, digits only (no +, no spaces). Example: "923001234567"
-    whatsapp: "920000000000",
-    // Optional "Kindly reply by" line. Leave empty to hide it.
-    replyBy: "",
-  },
-
   music: {
     // Streams through YouTube's official embedded player.
     // To use your own MP3 instead, set youtubeId: "" and put the file at the src path.

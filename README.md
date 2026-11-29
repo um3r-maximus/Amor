@@ -10,7 +10,7 @@ friends for Ramsha's **Barat**. Guests open a link (usually from WhatsApp), tap 
    reveal letter by letter in gold foil while rose petals and gold dust drift down.
 4. **Verse** (Ar-Rum 30:21), **One Promise** (hand-and-ring photos in arched frames),
    **The Barat** card (date, time, venue, live countdown, Add to Calendar, Directions),
-   **RSVP via WhatsApp**, and a closing dua with a petal shower.
+   and a closing dua with a petal shower.
 
 Music starts when the seal is tapped, and there are controls for music and to pause animations.
 People with "reduce motion" turned on get a calm, fade-only version.
@@ -28,8 +28,6 @@ Edit **`assets/js/invite.config.js`**. Every value in `[brackets]` is a placehol
 | `barat.end` | Rough end time (used only for the calendar entry) |
 | `venue.name`, `venue.city` | Venue name and city |
 | `venue.mapsUrl` | Google Maps share link (optional; otherwise "Directions" searches the name and city) |
-| `rsvp.whatsapp` | WhatsApp number that receives RSVPs, digits only, e.g. `923001234567` |
-| `rsvp.replyBy` | Optional, e.g. `"15 December"` |
 
 ## 2 · Music
 
@@ -54,7 +52,7 @@ If the address is different (for example a custom domain), update the `og:image`
 - The general link opens with *"An invitation for our beloved family & friends"*.
 - **Personalised link:** add `?to=` with the guest's name, e.g.
   `https://um3r-maximus.github.io/Amor/?to=Khala%20Nasreen`
-  shows *"An invitation for Khala Nasreen & family"* on the doors and pre-fills their RSVP name.
+  shows *"An invitation for Khala Nasreen & family"* on the doors.
   (Use `%20` for spaces.)
 
 The WhatsApp preview image is `assets/img/og.jpg`. It contains no placeholder details, so it doesn't
