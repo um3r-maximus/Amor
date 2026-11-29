@@ -744,6 +744,27 @@ html:not(.js) .prelude { display: none; }
 .scratch.is-revealed .scratch__foil { opacity: 0; pointer-events: none; }
 .scratch.is-revealed .scratch__hint, .scratch.is-revealed::after { display: none; }
 
+/* Download-the-card button (fixed, after the date reveal) */
+.download-card {
+  position: fixed; z-index: 64;
+  left: 50%; bottom: max(16px, env(safe-area-inset-bottom));
+  translate: -50% 0;
+  display: inline-flex; align-items: center; gap: 9px;
+  min-block-size: 46px; padding: 10px 20px;
+  border: 0; border-radius: 999px;
+  background: var(--gold-grad); background-size: 200% 100%;
+  color: #2b0911;
+  font-family: var(--f-caps); font-size: .74rem; font-weight: 600;
+  letter-spacing: .14em; text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: 0 12px 30px -8px rgba(0, 0, 0, .7), 0 0 0 1px rgba(255, 243, 196, .35) inset;
+  cursor: pointer;
+  transition: background-position .4s, opacity .3s;
+}
+.download-card:hover { background-position: 100% 0; }
+.download-card svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.download-card[aria-busy="true"] { opacity: .75; cursor: progress; }
+
 /* Fireworks overlay (created only while the show runs) */
 .fireworks {
   position: fixed; inset: 0; z-index: 65;

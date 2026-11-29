@@ -29,17 +29,18 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cinzel+Decorative:wght@400;700&family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Pinyon+Script&display=swap">
   <!-- Urdu Nastaliq, subset to only the glyphs we use (keeps it tiny) -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@500&display=swap&text=%20%D8%A7%D8%A8%D8%AA%D8%AF%D8%B1%D8%B4%D8%B9%D9%85%D9%86%D9%88%DA%A9%DB%81%DB%8C">
-  <link rel="stylesheet" href="assets/css/main.css?v=11">
+  <link rel="stylesheet" href="assets/css/main.css?v=12">
 
   <script>document.documentElement.classList.replace('no-js', 'js');</script>
-  <script defer src="assets/js/invite.config.js?v=11"></script>
-  <script defer src="assets/vendor/gsap.min.js?v=11"></script>
-  <script defer src="assets/vendor/ScrollTrigger.min.js?v=11"></script>
-  <script defer src="assets/js/fx.js?v=11"></script>
-  <script defer src="assets/js/gate.js?v=11"></script>
-  <script defer src="assets/js/sound.js?v=11"></script>
-  <script defer src="assets/js/fireworks.js?v=11"></script>
-  <script defer src="assets/js/main.js?v=11"></script>
+  <script defer src="assets/js/invite.config.js?v=12"></script>
+  <script defer src="assets/vendor/gsap.min.js?v=12"></script>
+  <script defer src="assets/vendor/ScrollTrigger.min.js?v=12"></script>
+  <script defer src="assets/js/fx.js?v=12"></script>
+  <script defer src="assets/js/gate.js?v=12"></script>
+  <script defer src="assets/js/sound.js?v=12"></script>
+  <script defer src="assets/js/fireworks.js?v=12"></script>
+  <script defer src="assets/js/card.js?v=12"></script>
+  <script defer src="assets/js/main.js?v=12"></script>
 </head>
 <body>
   <!-- Persistent night sky + particle canvas -->
@@ -282,6 +283,12 @@
       <p class="credits">Photos: Cansu Hangül, Daniel Gutko &amp; Tai's Captures on Unsplash</p>
     </footer>
   </main>
+
+  <!-- Appears once the date is revealed -->
+  <button type="button" class="download-card" id="downloadBtn" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
+    <span>Download invitation</span>
+  </button>
 
   <noscript><style>.gate{display:none}</style></noscript>
 </body>

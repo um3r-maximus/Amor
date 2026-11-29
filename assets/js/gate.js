@@ -196,6 +196,7 @@
   }
 
   window.Gate = {
+    arch, skyline,
     build(cfg) {
       document.body.insertAdjacentHTML('afterbegin', defs);
       const bInit = (cfg.bride || 'R').trim().charAt(0).toUpperCase();

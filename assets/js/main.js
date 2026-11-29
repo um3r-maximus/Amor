@@ -487,6 +487,7 @@
         gsap.fromTo('.date__weekday, .date__month', { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: .8, stagger: .1, delay: .3 });
       }
       setTimeout(() => cv.remove(), 1000);
+      showDownload();
     }
 
     cv.addEventListener('pointerdown', (e) => {
@@ -519,6 +520,27 @@
     if (e.target.closest('a, button, input, textarea, select, label, iframe, .scratch, .map, .controls')) return;
     Fireworks.prime();
     Fireworks.tap(e.clientX, e.clientY);
+  });
+
+  /* ───────── Download the invitation as an image card ───────── */
+  const dlBtn = $('#downloadBtn');
+  function showDownload() {
+    if (!dlBtn.hidden) return;
+    dlBtn.hidden = false;
+    if (motion) gsap.fromTo(dlBtn, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .9, delay: 1.2, ease: 'back.out(1.6)' });
+  }
+  dlBtn.addEventListener('click', async () => {
+    if (dlBtn.getAttribute('aria-busy') === 'true' || !window.InviteCard) return;
+    const label = $('span', dlBtn), old = label.textContent;
+    dlBtn.setAttribute('aria-busy', 'true'); label.textContent = 'Preparing…';
+    try {
+      const safe = (t) => String(t).replace(/[^\w]+/g, '-').replace(/^-|-$/g, '');
+      await InviteCard.download(values, `${safe(cfg.bride)}-${safe(groomClean)}-Barat-Invitation.jpg`);
+      label.textContent = 'Saved ✓';
+    } catch (e) {
+      label.textContent = 'Try again';
+    }
+    setTimeout(() => { label.textContent = old; dlBtn.removeAttribute('aria-busy'); }, 2200);
   });
 
   /* ───────── Countdown ───────── */
