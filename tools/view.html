@@ -1,0 +1,7 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>view</title>
+<style>html,body{margin:0;background:#111}img{display:block;margin:0 0 20px}</style></head>
+<body><script>
+// Temporary helper: shows each ?u= image at natural size, stacked (used to fetch a venue photo).
+new URLSearchParams(location.search).getAll('u').forEach(u => { const i = new Image(); i.referrerPolicy = 'no-referrer'; i.src = u; document.body.appendChild(i); });
+</script></body></html>
