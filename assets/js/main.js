@@ -418,6 +418,12 @@
     ScrollTrigger.create({ trigger: '#closing', start: 'top 55%', once: true, onEnter: () => FX.shower(30) });
   }
 
+  // "Scratch the gold card below" link: glide to the scratch card, centred on screen
+  $$('.cta-caption__link').forEach((l) => l.addEventListener('click', (e) => {
+    e.preventDefault();
+    $('#scratch').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+  }));
+
   /* ───────── Scratch-to-reveal date ───────── */
   // Gold foil drawn on a canvas over the date; guests rub it away with a finger or the mouse.
   // Once about half is cleared, the rest dissolves with a sparkle burst. The hint button reveals it in one go
